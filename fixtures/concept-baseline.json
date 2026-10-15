@@ -1,0 +1,27 @@
+{
+  "input": {
+    "plot_width_m": "20",
+    "plot_depth_m": "20",
+    "footprint_width_m": "10",
+    "footprint_depth_m": "8",
+    "storeys": 2,
+    "floor_height_m": "3",
+    "slab_thickness_m": "0.2"
+  },
+  "expected_baseline": {
+    "footprint_m2": "80",
+    "gross_floor_area_m2": "160",
+    "gross_envelope_wall_area_m2": "216",
+    "slab_volume_m3": "32"
+  },
+  "scenario": {
+    "footprint_width_m": "12"
+  },
+  "expected_scenario": {
+    "footprint_m2": "96",
+    "gross_floor_area_m2": "192",
+    "gross_envelope_wall_area_m2": "240",
+    "slab_volume_m3": "38.4"
+  },
+  "notes": "Conceptual: envelope gross (no window deductions), full slab per level; not structural design."
+}

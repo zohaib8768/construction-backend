@@ -1,0 +1,43 @@
+# Historical planning seed. Implemented P00 contract: contracts/openapi.json.
+openapi: 3.1.0
+info:
+  title: Construction AI Assistant starter contract
+  version: 0.1.0
+  description: Seed contract only; FastAPI generates the authoritative OpenAPI schema at /openapi.json once implemented.
+servers:
+  - url: /api/v1
+paths:
+  /projects/:
+    get:
+      summary: List accessible projects
+      responses:
+        '200': {description: Authorized project listing}
+        '401': {description: Unauthenticated}
+    post:
+      summary: Create project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, currency]
+              properties:
+                name: {type: string, minLength: 1}
+                currency: {type: string, pattern: '^[A-Z]{3}$'}
+      responses:
+        '201': {description: Project created}
+        '400': {description: Invalid payload}
+        '403': {description: Forbidden}
+  /jobs/{id}/:
+    get:
+      summary: Job status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: string, format: uuid}
+      responses:
+        '200': {description: Job status}
+        '403': {description: Forbidden}
+        '404': {description: Unknown or inaccessible job}

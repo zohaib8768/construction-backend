@@ -1,0 +1,14 @@
+{
+  "is_demo_data": true,
+  "description": "Synthetic P02 golden costs using concept-baseline.json and rates.csv; not market rates.",
+  "mapped_quantities": {"gross_floor_area": "FIN-001", "slab_volume": "CONC-001"},
+  "excluded_quantities": ["footprint", "gross_envelope_wall_area"],
+  "additions": {"allowance": "0", "overhead": "10", "contingency": "0", "tax": "5", "markup": "0"},
+  "expected": {"gross_floor_area": "320000.00", "slab_volume": "640000.00", "direct_subtotal": "960000.00", "overhead": "96000.00", "tax": "48000.00", "priced_subtotal": "1104000.00"},
+  "rounding": [
+    {"currency": "PKR", "rate": "1.005", "unrounded": "1.005", "amount": "1.01"},
+    {"currency": "JPY", "rate": "1.5", "unrounded": "1.5", "amount": "2"},
+    {"currency": "KWD", "rate": "1.2345", "unrounded": "1.2345", "amount": "1.235"},
+    {"currency": "CLF", "rate": "1.23455", "unrounded": "1.23455", "amount": "1.2346"}
+  ]
+}

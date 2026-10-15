@@ -1,0 +1,34 @@
+{
+  "is_demo_data": true,
+  "author": "Repository test authors",
+  "source": "Original deterministic synthetic IFC4 STEP fixtures; no third-party dataset copied",
+  "license": "CC0-1.0",
+  "generator": "generate.py",
+  "files": [
+    {
+      "name": "clean-before.ifc",
+      "sha256": "1ca7da255389229ea0f0e49c0b70a1192c4c979b48e46378e2ea35ea76859b53",
+      "size_bytes": 3575
+    },
+    {
+      "name": "clean-after.ifc",
+      "sha256": "1ef34cfb8eb40895018d07f945d540a6b52815bf3b530c425ed08cbb17c1fccb",
+      "size_bytes": 3726
+    },
+    {
+      "name": "ambiguous-before.ifc",
+      "sha256": "9a28268629a41c0b6210a9c152cfa6430e9a5a1b8517571acaaac35217079f43",
+      "size_bytes": 5991
+    },
+    {
+      "name": "ambiguous-after.ifc",
+      "sha256": "13adb958c7dbf9fa9cff4f767ea79ff9ec137118354a0faf6a1fd82b30fe5ee7",
+      "size_bytes": 6238
+    },
+    {
+      "name": "duplicate-properties-after.ifc",
+      "sha256": "b540272bea73004dd535aaa57026ffb13897792a06f2fd4d714026a8b0190326",
+      "size_bytes": 3793
+    }
+  ]
+}

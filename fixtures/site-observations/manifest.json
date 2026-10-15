@@ -1,0 +1,19 @@
+{
+  "dataset_version": "site-observations-synthetic/1.0.0",
+  "is_demo_data": true,
+  "license": "CC0-1.0",
+  "description": "Original generated checkerboard test grid. No site, construction work, people, progress or detection ground truth is depicted. Capture metadata in tests is explicitly synthetic user input.",
+  "files": {
+    "synthetic-grid.png": {
+      "sha256": "1b78d919d89ed076bd02634f0c88ce342f4cace60b9fc5a08ba2046c0a39f451",
+      "bytes": 270,
+      "width": 96,
+      "height": 64,
+      "content_type": "image/png"
+    }
+  },
+  "limitations": [
+    "Not a real site photograph or calibrated image/model pair.",
+    "No evidence for vision accuracy, progress, engineering or cost/schedule predictions."
+  ]
+}

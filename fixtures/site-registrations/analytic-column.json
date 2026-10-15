@@ -1,0 +1,134 @@
+{
+  "schema": "synthetic-registration/1.0.0",
+  "is_demo_data": true,
+  "license": "CC0-1.0",
+  "description": "Original analytic test inputs only. Camera values are invented. The grid depicts no column or site; it is merely a bounded pixel canvas. No detection, fitting, visual correspondence or real registration accuracy evidence.",
+  "ifc_fixture": "../ifc/column-straight-rectangle-tessellation.ifc",
+  "ifc_source_hash": "58bb9b2cae96edf2c368de95f526650f3f282e4e7fc37c0065c501bdbeed00a1",
+  "photo_fixture": "../site-observations/synthetic-grid.png",
+  "photo_source_hash": "1b78d919d89ed076bd02634f0c88ce342f4cace60b9fc5a08ba2046c0a39f451",
+  "image_width": 96,
+  "image_height": 64,
+  "calibration": {
+    "model": "rectified_pinhole",
+    "fx_px": 40,
+    "fy_px": 40,
+    "cx_px": 48,
+    "cy_px": 32,
+    "rotation_world_to_camera": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        -1
+      ],
+      [
+        0,
+        1,
+        0
+      ]
+    ],
+    "translation_world_to_camera_m": [
+      -10.9728,
+      2.7432,
+      2.6848
+    ],
+    "provenance": "Synthetic analytic camera for the buildingSMART inch column; arbitrary checkerboard preview is only a pixel canvas, not a real photo/model pair.",
+    "confirm_preview_coordinates": true
+  },
+  "expected_corners": [
+    {
+      "world_point_m": [
+        10.8712,
+        7.2136,
+        1.2192
+      ],
+      "observed_pixel": [
+        47.58942859452033,
+        38.1585710821951
+      ]
+    },
+    {
+      "world_point_m": [
+        10.8712,
+        7.2136,
+        4.2672
+      ],
+      "observed_pixel": [
+        47.58942859452033,
+        25.841428917804897
+      ]
+    },
+    {
+      "world_point_m": [
+        10.8712,
+        7.4168,
+        1.2192
+      ],
+      "observed_pixel": [
+        47.597687495050295,
+        38.034687574245666
+      ]
+    },
+    {
+      "world_point_m": [
+        10.8712,
+        7.4168,
+        4.2672
+      ],
+      "observed_pixel": [
+        47.597687495050295,
+        25.965312425754338
+      ]
+    },
+    {
+      "world_point_m": [
+        11.0744,
+        7.2136,
+        1.2192
+      ],
+      "observed_pixel": [
+        48.41057140547968,
+        38.1585710821951
+      ]
+    },
+    {
+      "world_point_m": [
+        11.0744,
+        7.2136,
+        4.2672
+      ],
+      "observed_pixel": [
+        48.41057140547968,
+        25.841428917804897
+      ]
+    },
+    {
+      "world_point_m": [
+        11.0744,
+        7.4168,
+        1.2192
+      ],
+      "observed_pixel": [
+        48.40231250494971,
+        38.034687574245666
+      ]
+    },
+    {
+      "world_point_m": [
+        11.0744,
+        7.4168,
+        4.2672
+      ],
+      "observed_pixel": [
+        48.40231250494971,
+        25.965312425754338
+      ]
+    }
+  ],
+  "coordinate_derivation": "World corners: (432 +/-4,288 +/-4,48 or168) inch times0.0254 metre/inch. Camera x=X-10.9728,y=2.7432-Z,z=Y+2.6848. Pixel u=40*x/z+48,v=40*y/z+32. Native vertex order is discovered from pinned mesh, never assumed."
+}

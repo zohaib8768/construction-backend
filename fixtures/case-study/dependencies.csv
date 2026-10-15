@@ -1,0 +1,5 @@
+predecessor,successor,relationship,lag_workdays
+A,B,FS,0
+A,C,FS,0
+B,D,FS,0
+C,D,FS,0

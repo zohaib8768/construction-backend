@@ -1,0 +1,149 @@
+{
+  "dataset_version": "synthetic-case-study/1.0.0",
+  "is_demo_data": true,
+  "description": "Invented local demonstration inputs only; not market prices, verified productivity, engineering design or a construction programme.",
+  "project": {
+    "name": "Synthetic case-study demonstration",
+    "currency": "PKR",
+    "region": "Pakistan",
+    "timezone": "Asia/Karachi",
+    "unit_preferences": "SI",
+    "calendar": {
+      "working_weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "hours_per_day": 8
+    }
+  },
+  "concept": {
+    "name": "Synthetic case-study office",
+    "plot": {
+      "width": "20",
+      "depth": "20",
+      "unit": "m"
+    },
+    "building": {
+      "footprint_width": "10",
+      "footprint_depth": "8",
+      "storeys": 2,
+      "floor_to_floor_height": "3",
+      "slab_thickness": "0.2",
+      "unit": "m",
+      "template": "rectangular"
+    }
+  },
+  "rate_library": {
+    "name": "Synthetic case-study rates",
+    "source": "fixtures/case-study/rates.csv; invented demonstration prices, not market rates",
+    "region": "Pakistan",
+    "currency": "PKR",
+    "effective_date": "2026-10-14"
+  },
+  "activity_metadata": {
+    "name": "Synthetic case-study activities",
+    "source": "fixtures/case-study/activities.csv and dependencies.csv; invented durations and explicit area-productivity rule",
+    "is_demo_data": true
+  },
+  "calendar": {
+    "name": "Synthetic case-study weekdays",
+    "working_weekdays": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "hours_per_day": 8,
+    "holidays": [],
+    "timezone": "Asia/Karachi"
+  },
+  "start_date": "2026-10-16",
+  "mapped_quantities": {
+    "gross_floor_area": "FIN-001",
+    "slab_volume": "CONC-001"
+  },
+  "additions": {
+    "allowance": "0",
+    "overhead": "10",
+    "contingency": "0",
+    "tax": "5",
+    "markup": "0"
+  },
+  "productivity": {
+    "activity_key": "C",
+    "quantity_kind": "gross_floor_area",
+    "unit": "m2",
+    "daily_productivity": "30",
+    "reason": "Explicit invented area scope: one saved GFA quantity at 30 m2/workday; no crew or market inference"
+  },
+  "scenario_change": {
+    "operation": "concept_dimension_update",
+    "footprint_width": "12",
+    "unit": "m",
+    "reason": "Explicit synthetic footprint width alternative from 10 m to 12 m"
+  },
+  "expected": {
+    "baseline": {
+      "quantities": {
+        "footprint": "80",
+        "gross_floor_area": "160",
+        "gross_envelope_wall_area": "216",
+        "slab_volume": "32"
+      },
+      "direct_subtotal": "960000.00",
+      "priced_subtotal": "1104000.00",
+      "activity_C_duration": 6,
+      "duration_workdays": 11,
+      "critical_activities": [
+        "A",
+        "C",
+        "D"
+      ],
+      "finish_date": "2026-10-30"
+    },
+    "scenario": {
+      "quantities": {
+        "footprint": "96",
+        "gross_floor_area": "192",
+        "gross_envelope_wall_area": "240",
+        "slab_volume": "38.4"
+      },
+      "direct_subtotal": "1152000.00",
+      "priced_subtotal": "1324800.00",
+      "priced_subtotal_delta": "220800.00",
+      "priced_subtotal_percent": "20",
+      "activity_C_duration": 7,
+      "duration_workdays": 12,
+      "critical_activities": [
+        "A",
+        "C",
+        "D"
+      ],
+      "finish_date": "2026-11-02"
+    }
+  },
+  "limitations": [
+    "All four conceptual quantities are retained; only GFA and slab volume are priced. Footprint and gross envelope wall area are explicitly excluded to avoid overlapping scope.",
+    "Addition percentages independently apply to the priced direct subtotal; none compounds.",
+    "No IFC import, inference, review approval, purchasing, engineering certification or automatic application is performed.",
+    "A repeat seed creates a fresh project; read-only receipt verification never repairs or overwrites records."
+  ],
+  "files": {
+    "rates.csv": {
+      "sha256": "8c2e11413faa0cca1816ab0d0af30ee7f926d6606697477418d84e53d92142d2",
+      "bytes": 210
+    },
+    "activities.csv": {
+      "sha256": "ad79e6da2ed62e0a2ae1195f563d92bc324cda8e765c66fa99e47bbe48496bc2",
+      "bytes": 129
+    },
+    "dependencies.csv": {
+      "sha256": "47a6b96fe09917944e7d1b1ac6c56fb9ff5ae2281129937fe47b12ac37e70013",
+      "bytes": 84
+    }
+  }
+}

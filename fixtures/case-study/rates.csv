@@ -1,0 +1,3 @@
+cost_code,description,category,unit,currency,rate,effective_date,is_demo_data
+CONC-001,Example concrete,material,m3,PKR,20000.00,2026-10-14,true
+FIN-001,Example flooring,material,m2,PKR,2000.00,2026-10-14,true

@@ -1,0 +1,71 @@
+{
+  "is_demo_data": true,
+  "description": "Synthetic P04 comparison benchmarks. Invented rates and daily productivity are test data, not market prices or a construction programme.",
+  "input_refs": {
+    "concept": "concept-baseline.json",
+    "estimate": "estimate-baseline.json",
+    "schedule": "schedule-baseline.json",
+    "rates": "rates.csv",
+    "activities": "activities.csv",
+    "dependencies": "dependencies.csv"
+  },
+  "productivity": {
+    "activity_key": "C",
+    "quantity_kind": "gross_floor_area",
+    "unit": "m2",
+    "daily_productivity": "30",
+    "reason": "Explicit synthetic area scope for scenario arithmetic benchmark"
+  },
+  "baseline": {
+    "quantities": {
+      "footprint": "80",
+      "gross_floor_area": "160",
+      "gross_envelope_wall_area": "216",
+      "slab_volume": "32"
+    },
+    "direct_subtotal": "960000.00",
+    "priced_subtotal": "1104000.00",
+    "productivity_duration_workdays": 11,
+    "productivity_critical_activities": ["A", "C", "D"],
+    "fixed_duration_workdays": 10
+  },
+  "width_12": {
+    "footprint_width_m": "12",
+    "quantities": {
+      "footprint": "96",
+      "gross_floor_area": "192",
+      "gross_envelope_wall_area": "240",
+      "slab_volume": "38.4"
+    },
+    "quantity_deltas": {
+      "footprint": "16",
+      "gross_floor_area": "32",
+      "gross_envelope_wall_area": "24",
+      "slab_volume": "6.4"
+    },
+    "direct_subtotal": "1152000.00",
+    "priced_subtotal": "1324800.00",
+    "priced_subtotal_delta": "220800.00",
+    "priced_subtotal_percent": "20",
+    "duration_workdays": 12,
+    "duration_delta_workdays": 1,
+    "critical_activities": ["A", "C", "D"]
+  },
+  "rate_override": {
+    "cost_code": "FIN-001",
+    "unit_rate": "2500",
+    "reason": "Explicit invented alternative unit price",
+    "direct_subtotal": "1040000.00",
+    "priced_subtotal": "1196000.00",
+    "priced_subtotal_delta": "92000.00"
+  },
+  "activity_override": {
+    "activity_key": "C",
+    "duration_workdays": 6,
+    "reason": "Explicit invented alternative procurement duration",
+    "duration_workdays_result": 11,
+    "critical_activities": ["A", "C", "D"],
+    "noncritical_override_workdays": 4,
+    "noncritical_duration_result": 10
+  }
+}

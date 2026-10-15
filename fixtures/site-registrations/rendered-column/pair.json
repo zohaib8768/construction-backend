@@ -1,0 +1,187 @@
+{
+  "schema_version": "synthetic-ifc-image-pair/1.0.0",
+  "generator_version": "rendered-ifc-pair/1.0.0",
+  "is_demo_data": true,
+  "project_group": "buildingsmart-inch-column",
+  "split": "development",
+  "source_ifc": {
+    "file": "source.ifc",
+    "fixture": "ifc/column-straight-rectangle-tessellation.ifc",
+    "sha256": "58bb9b2cae96edf2c368de95f526650f3f282e4e7fc37c0065c501bdbeed00a1",
+    "author": "buildingSMART International Ltd.",
+    "license": "CC-BY-4.0",
+    "source_url": "https://github.com/buildingSMART/Certification-datasets/blob/80d976a9b193a26a8e928c3e79bff67af1de68a8/IFC%204.0.2.1%20%28IFC%204%20ADD2%20TC1%29/ISO%20Spec%20-%20ReferenceView_V1.2/column-straight-rectangle-tessellation.ifc",
+    "modified": false
+  },
+  "derived_assets_license": "CC-BY-4.0",
+  "source_license_notice": {
+    "file": "SOURCE_LICENSE.txt",
+    "sha256": "3e20c50b6edfdb4be207f64495586115d0574c8394538109d74f79e1d8976d18"
+  },
+  "ifc_engine_version": "ifc-import/1.0.0",
+  "native_viewer_content_hash": "34e528a52bd6bd2ebce486df8e617971cb550aeeb19d452649ca54bb48041749",
+  "image": {
+    "file": "render.png",
+    "width": 512,
+    "height": 384,
+    "sha256": "706be5ef9cb425224c0ba58ac6470b55e23461be2671af561222114a73684db0"
+  },
+  "label_overlay": {
+    "file": "labels.png",
+    "sha256": "db1a59db7d6e4adaa9efca1f225f359f9e691bdeb1fc6bee54410d9882b5d8ef"
+  },
+  "calibration": {
+    "model": "rectified_pinhole",
+    "fx_px": 650.0,
+    "fy_px": 650.0,
+    "cx_px": 256.0,
+    "cy_px": 192.0,
+    "rotation_world_to_camera": [
+      [
+        0.8320502943378437,
+        0.5547001962252291,
+        -0.0
+      ],
+      [
+        0.14824986333222026,
+        -0.22237479499833038,
+        -0.9636241116594317
+      ],
+      [
+        -0.5345224838248488,
+        0.8017837257372732,
+        -0.2672612419124244
+      ]
+    ],
+    "translation_world_to_camera_m": [
+      -13.187664345137087,
+      2.6434136631041527,
+      8.216465812362046
+    ],
+    "provenance": "Synthetic virtual pinhole camera, generated from a chosen eye/target before image labels. No real camera, lens distortion, photograph or fitted pose. Pixel coordinates refer to the full 512x384 rendered image. IFC source: buildingSMART International Ltd., CC BY 4.0; attribution and pinned source retained beside this pair.",
+    "confirm_preview_coordinates": true
+  },
+  "points": [
+    {
+      "label": "V1",
+      "element_key": "ifc:71",
+      "vertex_index": 1,
+      "world_point_m": [
+        11.074399999999999,
+        7.2136,
+        1.2191999999999998
+      ],
+      "observed_pixel": [
+        258.36190194448653,
+        318.24896939176364
+      ],
+      "label_method": "Exact virtual-camera projection of a native mesh vertex; synthetic ray visibility only"
+    },
+    {
+      "label": "V2",
+      "element_key": "ifc:71",
+      "vertex_index": 2,
+      "world_point_m": [
+        10.8712,
+        7.2136,
+        1.2191999999999998
+      ],
+      "observed_pixel": [
+        244.35361037488147,
+        314.0150393562043
+      ],
+      "label_method": "Exact virtual-camera projection of a native mesh vertex; synthetic ray visibility only"
+    },
+    {
+      "label": "V3",
+      "element_key": "ifc:71",
+      "vertex_index": 3,
+      "world_point_m": [
+        11.074399999999999,
+        7.4168,
+        1.2191999999999998
+      ],
+      "observed_pixel": [
+        267.5665078211444,
+        311.9416347009097
+      ],
+      "label_method": "Exact virtual-camera projection of a native mesh vertex; synthetic ray visibility only"
+    },
+    {
+      "label": "V4",
+      "element_key": "ifc:71",
+      "vertex_index": 4,
+      "world_point_m": [
+        10.8712,
+        7.4168,
+        4.2672
+      ],
+      "observed_pixel": [
+        253.46023766597938,
+        56.24399288943758
+      ],
+      "label_method": "Exact virtual-camera projection of a native mesh vertex; synthetic ray visibility only"
+    },
+    {
+      "label": "V5",
+      "element_key": "ifc:71",
+      "vertex_index": 5,
+      "world_point_m": [
+        10.8712,
+        7.2136,
+        4.2672
+      ],
+      "observed_pixel": [
+        243.00767660663038,
+        57.27303396493295
+      ],
+      "label_method": "Exact virtual-camera projection of a native mesh vertex; synthetic ray visibility only"
+    },
+    {
+      "label": "V6",
+      "element_key": "ifc:71",
+      "vertex_index": 6,
+      "world_point_m": [
+        11.074399999999999,
+        7.2136,
+        4.2672
+      ],
+      "observed_pixel": [
+        258.6391307309466,
+        57.98590222281874
+      ],
+      "label_method": "Exact virtual-camera projection of a native mesh vertex; synthetic ray visibility only"
+    },
+    {
+      "label": "V7",
+      "element_key": "ifc:71",
+      "vertex_index": 7,
+      "world_point_m": [
+        11.074399999999999,
+        7.4168,
+        4.2672
+      ],
+      "observed_pixel": [
+        268.8929901159659,
+        56.924775225980284
+      ],
+      "label_method": "Exact virtual-camera projection of a native mesh vertex; synthetic ray visibility only"
+    }
+  ],
+  "calibration_labels": [],
+  "evaluation_labels": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7"
+  ],
+  "label_provenance": "Generated from the actual pinned native mesh and an independently specified virtual camera. No image label was used to fit the camera. Renderer and application share pinhole mathematics; this is synthetic workflow consistency, not independent real-world accuracy. All views of this source belong to one development group, with no held-out project.",
+  "limitations": [
+    "Synthetic shaded render, not a photograph or real construction site",
+    "No detection, pose fitting, real sensor calibration, progress or accuracy certification",
+    "Known virtual labels are ground truth by construction; no independent measurement or real-project holdout"
+  ]
+}

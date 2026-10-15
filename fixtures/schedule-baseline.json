@@ -1,0 +1,8 @@
+{
+  "is_demo_data": true,
+  "description": "Synthetic FS0 benchmark; not production planning data",
+  "start_date": "2026-10-16",
+  "baseline": {"duration_workdays": 10, "critical_activities": ["A", "B", "D"], "finish_date": "2026-10-29", "C_float": 3},
+  "C_duration_6": {"duration_workdays": 11, "critical_activities": ["A", "C", "D"], "finish_date": "2026-10-30"},
+  "holiday_2026_10_19": {"finish_date": "2026-10-30"}
+}
