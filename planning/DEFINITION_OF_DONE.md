@@ -1,0 +1,7 @@
+# Definition of done
+A task is **done** only when: (1) real UI and server paths work; (2) persistent data and authorizations enforced; (3) models/migrations/schema updated; (4) input validation and actionable error states; (5) applicable fixtures+tests passing; (6) documentation and usage instructions current; (7) no fake numerical outputs or silent defaults; (8) assumptions/sources/units/currency visible; (9) no regression in prior vertical slices; (10) Codex reports precise tests run and any unverified behavior.
+
+Apply checks to the authorized repository/workflow scope. Backend builds, integration tests and CI use only this repository's source/assets; frontend checks run independently in the frontend repository. Product UI/API acceptance may require both running services, connected through the documented shared Docker network, but never a sibling source bind mount. Historical verification paths/results predate the split; fresh split checks are recorded in `docs/33_REPOSITORY_LAYOUT.md` and must not be inferred from those earlier passes.
+
+## Phase review questions
+What user workflow now works? What was not implemented? Can a tester independently recompute each numeric output? Does the application reject unsupported operations? Did an IFC import use actual model records rather than screen mock data? Can another project access private artifacts? If LLM disabled, do costs and schedules still function? If any answer violates the PRD, phase not done.
