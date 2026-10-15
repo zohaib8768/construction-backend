@@ -1,0 +1,33 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+
+# Python environments and generated checks
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.egg-info/
+build/
+dist/
+
+# Private local files and generated artifacts
+data/
+backups/
+test-results/
+*.log
+.DS_Store
+
+# Local legacy history is never published or included in images.
+.local-history/

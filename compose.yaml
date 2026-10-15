@@ -1,0 +1,131 @@
+name: construction-ai
+x-api: &api
+  build: .
+  env_file: .env
+  volumes:
+    - media_data:/app/data/media
+  init: true
+  security_opt: [no-new-privileges:true]
+  networks: [backend]
+
+services:
+  ollama:
+    profiles: [ai]
+    image: ollama/ollama:0.40.4@sha256:926d40fd6eeeebd346b5c358a63de2a10ec995371cd93dd22f1843200694b1a6
+    volumes: [ollama_data:/root/.ollama]
+    networks: [backend]
+    environment:
+      OLLAMA_NO_CLOUD: '1'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_MAX_LOADED_MODELS: '1'
+      OLLAMA_MAX_QUEUE: '4'
+      OLLAMA_CONTEXT_LENGTH: '4096'
+      OLLAMA_FLASH_ATTENTION: 'false'
+    mem_limit: 3g
+    cpus: 2.0
+    pids_limit: 256
+    init: true
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, ollama, list]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+  ai-pull:
+    profiles: [ai-setup]
+    image: ollama/ollama:0.40.4@sha256:926d40fd6eeeebd346b5c358a63de2a10ec995371cd93dd22f1843200694b1a6
+    volumes: [ollama_data:/root/.ollama]
+    networks: [ai-download]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 128
+    init: true
+    security_opt: [no-new-privileges:true]
+  postgres:
+    image: postgres:17.6-bookworm
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    networks: [backend]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7.4.6-bookworm
+    command: [redis-server, --appendonly, 'yes']
+    volumes: [redis_data:/data]
+    networks: [backend]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *api
+    environment:
+      OPENAI_API_KEY: ''
+    command: [alembic, upgrade, head]
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    <<: *api
+    networks: [backend, default]
+    ports: ['127.0.0.1:${API_PORT:-8000}:8000']
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://localhost:8000/health/ready", timeout=4)']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+  worker:
+    <<: *api
+    environment:
+      OPENAI_API_KEY: ''
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
+    command: [celery, -A, app.worker.celery_app, worker, --beat, '--schedule=/tmp/construction-celerybeat', --loglevel=INFO, --concurrency=1, '--hostname=worker@%h']
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: [CMD-SHELL, 'celery -A app.worker.celery_app inspect ping -d "worker@$$HOSTNAME" --timeout 4']
+      interval: 30s
+      timeout: 10s
+      retries: 10
+  test:
+    <<: *api
+    profiles: [test]
+    cpus: 2.0
+    mem_limit: 2g
+    volumes:
+      - ./fixtures:/fixtures:ro
+      - ./scripts:/checks:ro
+    environment:
+      OPENAI_API_KEY: ''
+      AI_ENABLED: 'false'
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}_test
+      REDIS_URL: redis://redis:6379/1
+    command: [pytest, -q]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+
+volumes:
+  ollama_data:
+  postgres_data:
+  media_data:
+  redis_data:
+
+networks:
+  ai-download:
+  backend:
+    internal: true
+  default:
+    name: construction-ai-local
