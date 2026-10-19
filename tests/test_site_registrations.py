@@ -472,18 +472,61 @@ async def test_populated_registration_downgrade_preserves_prior_evidence(client)
         "sitetwin.registration.created",
         "sitetwin.registration.reviewed",
     }
+
+    async def legacy_evidence():
+        # Current ORM/API readers require columns from later migrations. Inspect
+        # the common stored evidence directly while testing the older schema.
+        tables = (
+            "projects",
+            "site_observations",
+            "ifc_import_jobs",
+            "assets",
+            "model_versions",
+            "design_snapshots",
+            "audit_events",
+        )
+        async with session_factory() as db:
+            rows = {}
+            for table in tables:
+                value = "to_jsonb(t)"
+                if table == "ifc_import_jobs":
+                    value += " - 'parent_version_id' - 'edit_provenance'"
+                rows[table] = await db.scalar(
+                    text(
+                        "SELECT md5(coalesce(jsonb_agg(d ORDER BY d->>'id')::text, '[]')) "
+                        f"FROM (SELECT {value} AS d FROM {table} t) evidence"
+                    )
+                )
+        hashes = {
+            key: hashlib.sha256(asset_path(key).read_bytes()).hexdigest() for key in private_files
+        }
+        assert hashes == private_files
+        return rows, hashes
+
+    legacy_before = await legacy_evidence()
     await engine.dispose()
     try:
         subprocess.run(["alembic", "downgrade", "c19f0e74a2b1"], check=True)
         async with session_factory() as db:
             for table in ("site_registrations", "site_registration_reviews"):
                 assert await db.scalar(text("SELECT to_regclass(:table)"), {"table": table}) is None
-        assert await prior_evidence() == before
+            assert (
+                await db.scalar(
+                    text(
+                        "SELECT count(*) FROM information_schema.columns "
+                        "WHERE table_schema = 'public' AND table_name = 'ifc_import_jobs' "
+                        "AND column_name IN ('parent_version_id', 'edit_provenance')"
+                    )
+                )
+                == 0
+            )
+        assert await legacy_evidence() == legacy_before
     finally:
         # Close connections opened by the downgraded-source assertions before DDL.
         await engine.dispose()
         subprocess.run(["alembic", "upgrade", "head"], check=True)
     subprocess.run(["alembic", "check"], check=True)
+    assert await legacy_evidence() == legacy_before
     assert await prior_evidence() == before
     async with session_factory() as db:
         assert await db.scalar(select(func.count()).select_from(SiteRegistration)) == 0

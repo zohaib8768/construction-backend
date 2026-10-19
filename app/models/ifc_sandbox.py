@@ -256,7 +256,7 @@ def _read_output(path: Path):
         raise SandboxError("invalid_output") from exc
 
 
-def parse_isolated(source_path: Path, expected_sha256: str) -> dict:
+def _run_isolated(source_path: Path, expected_sha256: str, operation: dict | None) -> dict:
     """Copy/revalidate privately, parse without credentials, return bounded JSON."""
     if sys.platform != "linux":
         raise SandboxError("sandbox_unavailable")
@@ -279,7 +279,14 @@ def parse_isolated(source_path: Path, expected_sha256: str) -> dict:
             "NUMEXPR_NUM_THREADS": "1",
         }
         process = subprocess.Popen(
-            [sys.executable, "-m", "app.models.ifc_parser", str(source), str(output)],
+            [
+                sys.executable,
+                "-m",
+                "app.models.ifc_editor" if operation is not None else "app.models.ifc_parser",
+                str(source),
+                str(output),
+                *([json.dumps(operation, allow_nan=False)] if operation is not None else []),
+            ],
             cwd=temporary,
             env=environment,
             close_fds=True,
@@ -317,3 +324,15 @@ def parse_isolated(source_path: Path, expected_sha256: str) -> dict:
         if result.get("source_hash") != expected_sha256:
             raise SandboxError("source_integrity")
         return result
+
+
+def parse_isolated(source_path: Path, expected_sha256: str) -> dict:
+    return _run_isolated(source_path, expected_sha256, None)
+
+
+def edit_isolated(source_path: Path, expected_sha256: str, express_id: int, translation_m) -> dict:
+    return _run_isolated(
+        source_path,
+        expected_sha256,
+        {"express_id": express_id, "translation_m": list(translation_m)},
+    )

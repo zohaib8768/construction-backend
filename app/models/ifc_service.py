@@ -77,7 +77,14 @@ async def read_job(db: AsyncSession, job: IfcImportJob) -> IfcJobRead:
 
 
 async def create_upload(
-    db: AsyncSession, auth: Principal, project_id: UUID, payload: IfcUploadInput, upload
+    db: AsyncSession,
+    auth: Principal,
+    project_id: UUID,
+    payload: IfcUploadInput,
+    upload,
+    *,
+    parent_version_id: UUID | None = None,
+    edit_provenance: dict | None = None,
 ) -> IfcJobRead:
     key, size, checksum, filename = await save_ifc(upload)
     try:
@@ -91,9 +98,14 @@ async def create_upload(
         )
         if previous:
             asset = await db.get(Asset, previous.asset_id)
-            if asset.sha256 != checksum or any(
-                getattr(previous, field) != getattr(payload, field)
-                for field in ("name", "source", "is_demo_data")
+            if (
+                previous.parent_version_id != parent_version_id
+                or previous.edit_provenance != edit_provenance
+                or asset.sha256 != checksum
+                or any(
+                    getattr(previous, field) != getattr(payload, field)
+                    for field in ("name", "source", "is_demo_data")
+                )
             ):
                 raise HTTPException(
                     409, "Idempotency key already represents a different IFC upload"
@@ -119,6 +131,8 @@ async def create_upload(
             organization_id=auth.organization.id,
             requested_by=auth.user.id,
             asset_id=asset.id,
+            parent_version_id=parent_version_id,
+            edit_provenance=edit_provenance,
             **payload.model_dump(),
             warnings=[
                 "Antivirus scanning is unavailable; source is not scanned. Structural validation and isolated parsing do not certify file safety."
@@ -136,6 +150,8 @@ async def create_upload(
             project_id,
             {"asset_id": str(asset.id), "source_hash": checksum},
         )
+        if edit_provenance is not None:
+            record(db, auth, "ifc.edit.created", job.id, project_id, edit_provenance)
         await db.commit()
     except Exception:
         await db.rollback()
@@ -437,6 +453,7 @@ async def publish_job(
             name=job.name,
             ordinal=ordinal,
             source_type="ifc",
+            parent_version_id=job.parent_version_id,
             design_status="model_assisted",
             asset_id=asset.id,
         )
@@ -459,6 +476,11 @@ async def publish_job(
                 "is_demo_data": job.is_demo_data,
                 "asset_id": str(asset.id),
                 "source_hash": asset.sha256,
+                **(
+                    {"edit_provenance": job.edit_provenance}
+                    if job.edit_provenance is not None
+                    else {}
+                ),
             },
             parameters=parameters,
             coordinate_system=parsed["coordinate_system"],

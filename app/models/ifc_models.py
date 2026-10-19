@@ -1,7 +1,15 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import JSON, CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    ForeignKeyConstraint,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, IdentityMixin
@@ -11,6 +19,14 @@ class IfcImportJob(IdentityMixin, Base):
     __tablename__ = "ifc_import_jobs"
     __table_args__ = (
         UniqueConstraint("project_id", "idempotency_key"),
+        ForeignKeyConstraint(
+            ["project_id", "parent_version_id"],
+            ["model_versions.project_id", "model_versions.id"],
+            ondelete="CASCADE",
+        ),
+        CheckConstraint(
+            "(parent_version_id IS NULL) = (edit_provenance IS NULL)", name="edit_pair"
+        ),
         CheckConstraint("status IN ('queued','running','completed','failed')", name="status"),
         CheckConstraint("attempt BETWEEN 1 AND 3", name="attempt"),
         CheckConstraint(
@@ -47,3 +63,6 @@ class IfcImportJob(IdentityMixin, Base):
     )
     viewer_key: Mapped[str | None] = mapped_column(String(36))
     viewer_hash: Mapped[str | None] = mapped_column(String(64))
+
+    parent_version_id: Mapped[UUID | None]
+    edit_provenance: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))

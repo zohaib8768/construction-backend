@@ -16,6 +16,7 @@ from app.core.limits import RequestSizeLimit
 from app.core.schemas import ErrorRead
 from app.design.router import router as design
 from app.estimating.router import router as estimating
+from app.models.edit_router import router as ifc_edits
 from app.models.ifc_router import router as ifc
 from app.models.revision_router import router as revisions
 from app.models.router import router as assets
@@ -33,7 +34,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message
 logger = logging.getLogger("api")
 app = FastAPI(
     title="Construction AI Assistant",
-    version="0.9.3",
+    version="0.9.4",
     description="Local conceptual massing, IFC4 import and revision review, deterministic estimates, schedules and scenarios with an optional grounded assistant. Human review required; no engineering certification.",
     responses={
         status: {"model": ErrorRead}
@@ -57,6 +58,7 @@ for router in (
     sitetwin,
     site_registrations,
     predictive_research,
+    ifc_edits,
 ):
     app.include_router(router, prefix="/api/v1")
 app.include_router(health)
