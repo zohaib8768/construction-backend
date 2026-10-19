@@ -45,3 +45,10 @@ IFC lacks quantities; geometry fails; elements have unexpected units; no rate ma
 
 ## UX acceptance
 User can finish demo via web UI, not API-only; surface loading/failed states; show "why?" on numerical cells; see baseline vs scenario and zero-delta changes; keyboard basic access; responsive layouts.
+
+
+## Authorized P09 implementation boundary (2026-10-19)
+
+The implemented extensions add transient first-photo appearance review with explicit hosted-thumbnail consent; local supplied-historical cost/day research with leakage/baseline/forecast gates; and one bounded isolated IFC4 column translation through native validation and a new immutable import. The IFC operation is separate from concept scenario edits. Professional IFC/JSON handoff uses the existing comparison/review workflow, and comparison attribute counts do not measure placement differences. Neither AI nor research automatically changes estimates, schedules, baselines or approvals.
+
+These bounded workflows do not imply general photo-to-IFC identity, measured real-site accuracy, representative historical forecast accuracy, unrestricted authoring or external structural solver integration. Support/acceptance contracts are in docs 38–40; final executed verification and resource cleanup are in `docs/41_IMPLEMENTATION_CLOSURE.md`.

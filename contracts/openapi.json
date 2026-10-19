@@ -2218,6 +2218,247 @@
         "title": "EdgeRead",
         "type": "object"
       },
+      "EditApply": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_human_review": {
+            "title": "Confirm Human Review",
+            "type": "boolean"
+          },
+          "element_id": {
+            "format": "uuid",
+            "title": "Element Id",
+            "type": "string"
+          },
+          "expected_output_hash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Expected Output Hash",
+            "type": "string"
+          },
+          "expected_proof_hash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Expected Proof Hash",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "format": "uuid",
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          },
+          "source_hash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Hash",
+            "type": "string"
+          },
+          "translation_m": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "maximum": 10.0,
+                "minimum": -10.0,
+                "type": "number"
+              },
+              {
+                "maximum": 10.0,
+                "minimum": -10.0,
+                "type": "number"
+              },
+              {
+                "maximum": 10.0,
+                "minimum": -10.0,
+                "type": "number"
+              }
+            ],
+            "title": "Translation M",
+            "type": "array"
+          }
+        },
+        "required": [
+          "element_id",
+          "source_hash",
+          "translation_m",
+          "expected_output_hash",
+          "expected_proof_hash",
+          "confirm_human_review",
+          "reason",
+          "idempotency_key"
+        ],
+        "title": "EditApply",
+        "type": "object"
+      },
+      "EditInput": {
+        "additionalProperties": false,
+        "properties": {
+          "element_id": {
+            "format": "uuid",
+            "title": "Element Id",
+            "type": "string"
+          },
+          "source_hash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Hash",
+            "type": "string"
+          },
+          "translation_m": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "maximum": 10.0,
+                "minimum": -10.0,
+                "type": "number"
+              },
+              {
+                "maximum": 10.0,
+                "minimum": -10.0,
+                "type": "number"
+              },
+              {
+                "maximum": 10.0,
+                "minimum": -10.0,
+                "type": "number"
+              }
+            ],
+            "title": "Translation M",
+            "type": "array"
+          }
+        },
+        "required": [
+          "element_id",
+          "source_hash",
+          "translation_m"
+        ],
+        "title": "EditInput",
+        "type": "object"
+      },
+      "EditPreview": {
+        "properties": {
+          "element_id": {
+            "format": "uuid",
+            "title": "Element Id",
+            "type": "string"
+          },
+          "engine_version": {
+            "const": "ifc-column-translation/1.0.0",
+            "default": "ifc-column-translation/1.0.0",
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "output_hash": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Hash"
+          },
+          "persisted": {
+            "const": false,
+            "default": false,
+            "title": "Persisted",
+            "type": "boolean"
+          },
+          "proof_hash": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Hash"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "review_status": {
+            "const": "needs_review",
+            "default": "needs_review",
+            "title": "Review Status",
+            "type": "string"
+          },
+          "snapshot_hash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Snapshot Hash",
+            "type": "string"
+          },
+          "source_hash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Source Hash",
+            "type": "string"
+          },
+          "source_model_version_id": {
+            "format": "uuid",
+            "title": "Source Model Version Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "validated",
+              "unsupported"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "translation_m": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Translation M",
+            "type": "array"
+          },
+          "validation": {
+            "additionalProperties": true,
+            "title": "Validation",
+            "type": "object"
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "source_model_version_id",
+          "element_id",
+          "source_hash",
+          "snapshot_hash",
+          "translation_m",
+          "output_hash",
+          "validation",
+          "proof_hash"
+        ],
+        "title": "EditPreview",
+        "type": "object"
+      },
       "ElementRead": {
         "properties": {
           "element_type": {
@@ -2982,6 +3223,34 @@
         "title": "FieldChange",
         "type": "object"
       },
+      "ForecastPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "planned_cost": {
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "title": "Planned Cost",
+            "type": "string"
+          },
+          "planned_working_days": {
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Planned Working Days",
+            "type": "number"
+          }
+        },
+        "required": [
+          "planned_cost",
+          "planned_working_days",
+          "as_of"
+        ],
+        "title": "ForecastPoint",
+        "type": "object"
+      },
       "Geometry": {
         "properties": {
           "center_m": {
@@ -3207,6 +3476,75 @@
           "dependencies_hash"
         ],
         "title": "GraphSummary",
+        "type": "object"
+      },
+      "HistoricalRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "actual_cost": {
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "title": "Actual Cost",
+            "type": "string"
+          },
+          "actual_working_days": {
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Actual Working Days",
+            "type": "number"
+          },
+          "baseline_at": {
+            "format": "date-time",
+            "title": "Baseline At",
+            "type": "string"
+          },
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "partition": {
+            "enum": [
+              "train",
+              "calibration",
+              "test"
+            ],
+            "title": "Partition",
+            "type": "string"
+          },
+          "planned_cost": {
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "title": "Planned Cost",
+            "type": "string"
+          },
+          "planned_working_days": {
+            "maximum": 100000.0,
+            "minimum": 0.001,
+            "title": "Planned Working Days",
+            "type": "number"
+          },
+          "project_group": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Project Group",
+            "type": "string"
+          },
+          "record_id": {
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "title": "Record Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "planned_cost",
+          "planned_working_days",
+          "record_id",
+          "project_group",
+          "partition",
+          "baseline_at",
+          "completed_at",
+          "actual_cost",
+          "actual_working_days"
+        ],
+        "title": "HistoricalRecord",
         "type": "object"
       },
       "IfcElementRead": {
@@ -5709,6 +6047,286 @@
         "title": "Registration",
         "type": "object"
       },
+      "ResearchDataset": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_baseline_features_only": {
+            "title": "Confirm Baseline Features Only",
+            "type": "boolean"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "dataset_kind": {
+            "enum": [
+              "historical",
+              "synthetic"
+            ],
+            "title": "Dataset Kind",
+            "type": "string"
+          },
+          "hours_per_working_day": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 24.0,
+            "title": "Hours Per Working Day",
+            "type": "number"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "permission_to_use": {
+            "title": "Permission To Use",
+            "type": "boolean"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/HistoricalRecord"
+            },
+            "maxItems": 300,
+            "minItems": 20,
+            "title": "Records",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": "prediction-dataset/1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "source": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "name",
+          "source",
+          "currency",
+          "hours_per_working_day",
+          "dataset_kind",
+          "permission_to_use",
+          "confirm_baseline_features_only",
+          "records"
+        ],
+        "title": "ResearchDataset",
+        "type": "object"
+      },
+      "ResearchForecast": {
+        "additionalProperties": false,
+        "properties": {
+          "cost_calibration_envelope": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cost Calibration Envelope",
+            "type": "array"
+          },
+          "days_calibration_envelope": {
+            "items": {
+              "type": "number"
+            },
+            "title": "Days Calibration Envelope",
+            "type": "array"
+          },
+          "final_cost": {
+            "title": "Final Cost",
+            "type": "string"
+          },
+          "final_working_days": {
+            "title": "Final Working Days",
+            "type": "number"
+          },
+          "research_only": {
+            "const": true,
+            "default": true,
+            "title": "Research Only",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "final_cost",
+          "final_working_days",
+          "cost_calibration_envelope",
+          "days_calibration_envelope"
+        ],
+        "title": "ResearchForecast",
+        "type": "object"
+      },
+      "ResearchInput": {
+        "additionalProperties": false,
+        "properties": {
+          "dataset": {
+            "$ref": "#/components/schemas/ResearchDataset"
+          },
+          "forecast": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "dataset"
+        ],
+        "title": "ResearchInput",
+        "type": "object"
+      },
+      "ResearchReport": {
+        "additionalProperties": false,
+        "properties": {
+          "authoritative": {
+            "const": false,
+            "default": false,
+            "title": "Authoritative",
+            "type": "boolean"
+          },
+          "content_hash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Hash",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "dataset_hash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Dataset Hash",
+            "type": "string"
+          },
+          "dataset_kind": {
+            "enum": [
+              "historical",
+              "synthetic"
+            ],
+            "title": "Dataset Kind",
+            "type": "string"
+          },
+          "engine_version": {
+            "const": "baseline-log-ols/1.0.0",
+            "default": "baseline-log-ols/1.0.0",
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "forecast": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResearchForecast"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forecast_input": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ForecastPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hours_per_working_day": {
+            "title": "Hours Per Working Day",
+            "type": "number"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/TargetMetrics"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "model_parameters": {
+            "additionalProperties": true,
+            "title": "Model Parameters",
+            "type": "object"
+          },
+          "partition_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Partition Counts",
+            "type": "object"
+          },
+          "persisted": {
+            "const": false,
+            "default": false,
+            "title": "Persisted",
+            "type": "boolean"
+          },
+          "project_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Project Counts",
+            "type": "object"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "schema_version": {
+            "const": "prediction-research/1.0.0",
+            "default": "prediction-research/1.0.0",
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "evaluated",
+              "unsupported"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dataset_hash",
+          "dataset_kind",
+          "currency",
+          "hours_per_working_day",
+          "forecast_input",
+          "status",
+          "reason",
+          "partition_counts",
+          "project_counts",
+          "metrics",
+          "model_parameters",
+          "forecast",
+          "limitations",
+          "content_hash"
+        ],
+        "title": "ResearchReport",
+        "type": "object"
+      },
       "ReviewInput": {
         "additionalProperties": false,
         "properties": {
@@ -6981,6 +7599,248 @@
         "title": "ScheduleSummary",
         "type": "object"
       },
+      "SiteCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "assessment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "appearance_consistent",
+                  "appearance_inconsistent",
+                  "possible_obstruction",
+                  "uncertain"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "not_assessed",
+                  "ambiguous"
+                ],
+                "type": "string"
+              }
+            ],
+            "default": "not_assessed",
+            "title": "Assessment"
+          },
+          "element_id": {
+            "format": "uuid",
+            "title": "Element Id",
+            "type": "string"
+          },
+          "geometry_status": {
+            "enum": [
+              "sampled_visible",
+              "sampled_occluded",
+              "outside_image",
+              "behind_camera",
+              "unsupported"
+            ],
+            "title": "Geometry Status",
+            "type": "string"
+          },
+          "ifc_class": {
+            "title": "Ifc Class",
+            "type": "string"
+          },
+          "projected_bounds_px": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Projected Bounds Px"
+          },
+          "sampled_count": {
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Sampled Count",
+            "type": "integer"
+          },
+          "visible_sample_count": {
+            "maximum": 8.0,
+            "minimum": 0.0,
+            "title": "Visible Sample Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "element_id",
+          "ifc_class",
+          "geometry_status",
+          "sampled_count",
+          "visible_sample_count"
+        ],
+        "title": "SiteCandidate",
+        "type": "object"
+      },
+      "SiteCandidateInput": {
+        "additionalProperties": false,
+        "properties": {
+          "calibration": {
+            "$ref": "#/components/schemas/SiteRegistrationCalibration"
+          },
+          "confirm_hosted_image_transfer": {
+            "title": "Confirm Hosted Image Transfer",
+            "type": "boolean"
+          },
+          "element_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Element Ids",
+            "type": "array"
+          },
+          "model_version_id": {
+            "format": "uuid",
+            "title": "Model Version Id",
+            "type": "string"
+          },
+          "observation_id": {
+            "format": "uuid",
+            "title": "Observation Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "observation_id",
+          "model_version_id",
+          "calibration",
+          "element_ids",
+          "confirm_hosted_image_transfer"
+        ],
+        "title": "SiteCandidateInput",
+        "type": "object"
+      },
+      "SiteCandidatePreview": {
+        "additionalProperties": false,
+        "properties": {
+          "calibration": {
+            "$ref": "#/components/schemas/SiteRegistrationCalibration"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/SiteCandidate"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Candidates",
+            "type": "array"
+          },
+          "engine_version": {
+            "const": "sitetwin-candidate-review/1.0.0",
+            "default": "sitetwin-candidate-review/1.0.0",
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "model_version_id": {
+            "format": "uuid",
+            "title": "Model Version Id",
+            "type": "string"
+          },
+          "observation_id": {
+            "format": "uuid",
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "persisted": {
+            "const": false,
+            "default": false,
+            "title": "Persisted",
+            "type": "boolean"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/SiteRegistrationProvenance"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProviderTrace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "review_status": {
+            "const": "needs_review",
+            "default": "needs_review",
+            "title": "Review Status",
+            "type": "string"
+          },
+          "thumbnail_hash": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Hash"
+          },
+          "thumbnail_height": {
+            "anyOf": [
+              {
+                "maximum": 512.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Height"
+          },
+          "thumbnail_width": {
+            "anyOf": [
+              {
+                "maximum": 512.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumbnail Width"
+          }
+        },
+        "required": [
+          "observation_id",
+          "model_version_id",
+          "calibration",
+          "provenance",
+          "candidates",
+          "provider",
+          "thumbnail_hash",
+          "thumbnail_width",
+          "thumbnail_height",
+          "limitations"
+        ],
+        "title": "SiteCandidatePreview",
+        "type": "object"
+      },
       "SiteCornerCandidate": {
         "additionalProperties": false,
         "properties": {
@@ -7256,6 +8116,440 @@
           "vertex_index"
         ],
         "title": "SiteCornerReference",
+        "type": "object"
+      },
+      "SiteMatchInput": {
+        "additionalProperties": false,
+        "properties": {
+          "calibration": {
+            "$ref": "#/components/schemas/SiteRegistrationCalibration"
+          },
+          "model_version_id": {
+            "format": "uuid",
+            "title": "Model Version Id",
+            "type": "string"
+          },
+          "observation_id": {
+            "format": "uuid",
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SiteCornerReference"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Points",
+            "type": "array"
+          },
+          "reference_registration_id": {
+            "format": "uuid",
+            "title": "Reference Registration Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "observation_id",
+          "model_version_id",
+          "calibration",
+          "points",
+          "reference_registration_id"
+        ],
+        "title": "SiteMatchInput",
+        "type": "object"
+      },
+      "SiteMatchParameters": {
+        "additionalProperties": false,
+        "properties": {
+          "boundary_distance_px": {
+            "const": 11,
+            "title": "Boundary Distance Px",
+            "type": "integer"
+          },
+          "min_correlation": {
+            "const": 0.85,
+            "title": "Min Correlation",
+            "type": "number"
+          },
+          "min_peak_gap": {
+            "const": 0.05,
+            "title": "Min Peak Gap",
+            "type": "number"
+          },
+          "min_stddev": {
+            "const": 0.02,
+            "title": "Min Stddev",
+            "type": "number"
+          },
+          "patch_size_px": {
+            "const": 15,
+            "title": "Patch Size Px",
+            "type": "integer"
+          },
+          "peak_separation_px": {
+            "const": 3,
+            "title": "Peak Separation Px",
+            "type": "integer"
+          },
+          "reference_sampling_angles_deg": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "const": -15,
+                "type": "integer"
+              },
+              {
+                "const": 0,
+                "type": "integer"
+              },
+              {
+                "const": 15,
+                "type": "integer"
+              }
+            ],
+            "title": "Reference Sampling Angles Deg",
+            "type": "array"
+          },
+          "reference_sampling_scales": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "const": 0.8,
+                "type": "number"
+              },
+              {
+                "const": 1.0,
+                "type": "number"
+              },
+              {
+                "const": 1.25,
+                "type": "number"
+              }
+            ],
+            "title": "Reference Sampling Scales",
+            "type": "array"
+          },
+          "search_radius_px": {
+            "const": 12,
+            "title": "Search Radius Px",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "patch_size_px",
+          "search_radius_px",
+          "min_stddev",
+          "min_correlation",
+          "min_peak_gap",
+          "peak_separation_px",
+          "boundary_distance_px",
+          "reference_sampling_scales",
+          "reference_sampling_angles_deg"
+        ],
+        "title": "SiteMatchParameters",
+        "type": "object"
+      },
+      "SiteMatchPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "alternative_correlation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Alternative Correlation"
+          },
+          "best_pixel": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Pixel"
+          },
+          "correlation": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correlation"
+          },
+          "element_id": {
+            "format": "uuid",
+            "title": "Element Id",
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          },
+          "observed_pixel": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Pixel"
+          },
+          "peak_gap": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Peak Gap"
+          },
+          "projected_pixel": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Projected Pixel"
+          },
+          "reference_pixel": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "title": "Reference Pixel",
+            "type": "array"
+          },
+          "sampling_angle_deg": {
+            "anyOf": [
+              {
+                "enum": [
+                  -15,
+                  0,
+                  15
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sampling Angle Deg"
+          },
+          "sampling_scale": {
+            "anyOf": [
+              {
+                "enum": [
+                  0.8,
+                  1.0,
+                  1.25
+                ],
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sampling Scale"
+          },
+          "shared_with_labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Shared With Labels",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "weak_match",
+              "ambiguous",
+              "conflict",
+              "search_boundary",
+              "reference_border_unsupported",
+              "reference_low_texture",
+              "target_low_texture",
+              "border_unsupported",
+              "behind_camera",
+              "outside_image"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "vertex_index": {
+            "maximum": 249999.0,
+            "minimum": 0.0,
+            "title": "Vertex Index",
+            "type": "integer"
+          },
+          "world_point_m": {
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "World Point M",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "element_id",
+          "vertex_index",
+          "world_point_m",
+          "reference_pixel",
+          "projected_pixel",
+          "observed_pixel",
+          "best_pixel",
+          "correlation",
+          "alternative_correlation",
+          "peak_gap",
+          "sampling_scale",
+          "sampling_angle_deg",
+          "shared_with_labels",
+          "status"
+        ],
+        "title": "SiteMatchPoint",
+        "type": "object"
+      },
+      "SiteMatchPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "calibration": {
+            "$ref": "#/components/schemas/SiteRegistrationCalibration"
+          },
+          "engine_version": {
+            "const": "sitetwin-patch-match/2.0.0",
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/SiteMatchParameters"
+          },
+          "persisted": {
+            "const": false,
+            "default": false,
+            "title": "Persisted",
+            "type": "boolean"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/SiteMatchPoint"
+            },
+            "maxItems": 24,
+            "minItems": 1,
+            "title": "Points",
+            "type": "array"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/SiteRegistrationProvenance"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/SiteMatchReference"
+          },
+          "review_status": {
+            "const": "needs_review",
+            "default": "needs_review",
+            "title": "Review Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "engine_version",
+          "calibration",
+          "provenance",
+          "reference",
+          "parameters",
+          "points",
+          "limitations"
+        ],
+        "title": "SiteMatchPreview",
+        "type": "object"
+      },
+      "SiteMatchReference": {
+        "additionalProperties": false,
+        "properties": {
+          "observation_id": {
+            "format": "uuid",
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/SiteRegistrationProvenance"
+          },
+          "registration_hash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Registration Hash",
+            "type": "string"
+          },
+          "registration_id": {
+            "format": "uuid",
+            "title": "Registration Id",
+            "type": "string"
+          },
+          "review_hash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Review Hash",
+            "type": "string"
+          },
+          "review_id": {
+            "format": "uuid",
+            "title": "Review Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "registration_id",
+          "registration_hash",
+          "review_id",
+          "review_hash",
+          "observation_id",
+          "provenance"
+        ],
+        "title": "SiteMatchReference",
         "type": "object"
       },
       "SitePoseInput": {
@@ -8497,6 +9791,62 @@
         "title": "SourceSelection",
         "type": "object"
       },
+      "TargetMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_mae": {
+            "minimum": 0.0,
+            "title": "Baseline Mae",
+            "type": "number"
+          },
+          "beats_baseline": {
+            "title": "Beats Baseline",
+            "type": "boolean"
+          },
+          "calibration_log_residual_max": {
+            "title": "Calibration Log Residual Max",
+            "type": "number"
+          },
+          "calibration_log_residual_min": {
+            "title": "Calibration Log Residual Min",
+            "type": "number"
+          },
+          "target": {
+            "enum": [
+              "final_cost",
+              "final_working_days"
+            ],
+            "title": "Target",
+            "type": "string"
+          },
+          "test_mae": {
+            "minimum": 0.0,
+            "title": "Test Mae",
+            "type": "number"
+          },
+          "test_mean_absolute_relative_error": {
+            "minimum": 0.0,
+            "title": "Test Mean Absolute Relative Error",
+            "type": "number"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target",
+          "unit",
+          "test_mae",
+          "baseline_mae",
+          "test_mean_absolute_relative_error",
+          "beats_baseline",
+          "calibration_log_residual_min",
+          "calibration_log_residual_max"
+        ],
+        "title": "TargetMetrics",
+        "type": "object"
+      },
       "VersionList": {
         "properties": {
           "items": {
@@ -8601,7 +9951,7 @@
   "info": {
     "description": "Local conceptual massing, IFC4 import and revision review, deterministic estimates, schedules and scenarios with an optional grounded assistant. Human review required; no engineering certification.",
     "title": "Construction AI Assistant",
-    "version": "0.9.2"
+    "version": "0.9.4"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -16109,6 +17459,322 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/ifc-models/{version_id}/edit-preview/": {
+      "post": {
+        "operationId": "edit_preview_api_v1_projects__project_id__ifc_models__version_id__edit_preview__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EditPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Edit Preview",
+        "tags": [
+          "IFC placement edits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/ifc-models/{version_id}/edits/": {
+      "post": {
+        "operationId": "create_edit_api_v1_projects__project_id__ifc_models__version_id__edits__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "version_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditApply"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IfcJobRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Create Edit",
+        "tags": [
+          "IFC placement edits"
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/ifc-models/{version_id}/source/": {
       "get": {
         "operationId": "model_source_api_v1_projects__project_id__ifc_models__version_id__source__get",
@@ -17274,6 +18940,154 @@
         "summary": "Concept",
         "tags": [
           "concept design"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/predictive-research/evaluate/": {
+      "post": {
+        "operationId": "evaluate_research_api_v1_projects__project_id__predictive_research_evaluate__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResearchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchReport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Evaluate Research",
+        "tags": [
+          "Predictive research"
         ]
       }
     },
@@ -20783,6 +22597,154 @@
         ]
       }
     },
+    "/api/v1/projects/{project_id}/site-registrations/match-pixels/": {
+      "post": {
+        "operationId": "match_reference_pixels_api_v1_projects__project_id__site_registrations_match_pixels__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteMatchInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteMatchPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Match Reference Pixels",
+        "tags": [
+          "SiteTwin supplied-calibration registrations"
+        ]
+      }
+    },
     "/api/v1/projects/{project_id}/site-registrations/reference-vertices/": {
       "get": {
         "operationId": "vertices_api_v1_projects__project_id__site_registrations_reference_vertices__get",
@@ -20959,6 +22921,154 @@
           }
         ],
         "summary": "Vertices",
+        "tags": [
+          "SiteTwin supplied-calibration registrations"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/site-registrations/review-candidates/": {
+      "post": {
+        "operationId": "review_photo_candidates_api_v1_projects__project_id__site_registrations_review_candidates__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteCandidateInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteCandidatePreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorRead"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Review Photo Candidates",
         "tags": [
           "SiteTwin supplied-calibration registrations"
         ]

@@ -95,3 +95,7 @@ After the split verification above, the user authorized local commits on 2026-10
 Private environment files, archived legacy Git metadata, generated assets and local artifacts remain excluded. This follow-up changes documentation and Git metadata only; it does not rerun application checks, start services, download models or change application code. The split verification and its scope limits remain as recorded above. GitHub remotes and pushes are pending the user's repository/account mapping.
 
 Commit whitespace checks preserve the existing trailing space in the two verbatim upstream licence copies (`fixtures/ifc/LICENSE` and `fixtures/site-registrations/rendered-column/SOURCE_LICENSE.txt`); those files remain byte-identical to the verified inputs. Other staged files pass whitespace validation.
+
+## Subsequent publication and full regression
+
+The initial five-commit history was subsequently published to the matching repository under zohaib8768. Read [post-split regression](34_POST_SPLIT_REGRESSION.md) for the fresh 796 backend / 124 tooling / 161 component / 20 Chromium passes and one optional live-AI skip. This supersedes the earlier lack of full-suite/browser execution for the split; canonical backend dependency rebuilding and hosted CI retain the limits recorded there. Earlier publication-pending statements above describe historical checkpoints.
