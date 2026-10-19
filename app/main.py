@@ -19,6 +19,7 @@ from app.estimating.router import router as estimating
 from app.models.ifc_router import router as ifc
 from app.models.revision_router import router as revisions
 from app.models.router import router as assets
+from app.predictions.router import router as predictive_research
 from app.projects.router import router as projects
 from app.reports.revision_export import router as revision_exports
 from app.reports.revision_router import router as revision_reviews
@@ -32,7 +33,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message
 logger = logging.getLogger("api")
 app = FastAPI(
     title="Construction AI Assistant",
-    version="0.9.2",
+    version="0.9.3",
     description="Local conceptual massing, IFC4 import and revision review, deterministic estimates, schedules and scenarios with an optional grounded assistant. Human review required; no engineering certification.",
     responses={
         status: {"model": ErrorRead}
@@ -55,6 +56,7 @@ for router in (
     revision_exports,
     sitetwin,
     site_registrations,
+    predictive_research,
 ):
     app.include_router(router, prefix="/api/v1")
 app.include_router(health)

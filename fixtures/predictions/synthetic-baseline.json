@@ -1,0 +1,232 @@
+{
+  "schema_version": "prediction-dataset/1.0.0",
+  "name": "Invented baseline regression example",
+  "source": "Original synthetic arithmetic fixture: actual cost = planned cost \u00d7 1.2 and actual working days = planned days \u00d7 1.1. No historical project or measured performance.",
+  "currency": "PKR",
+  "hours_per_working_day": 8,
+  "dataset_kind": "synthetic",
+  "permission_to_use": true,
+  "confirm_baseline_features_only": true,
+  "records": [
+    {
+      "record_id": "train_0",
+      "project_group": "train_0",
+      "partition": "train",
+      "baseline_at": "2021-01-01T00:00:00Z",
+      "completed_at": "2022-01-01T00:00:00Z",
+      "planned_cost": "1000",
+      "planned_working_days": 10,
+      "actual_cost": "1200.0",
+      "actual_working_days": 11.0
+    },
+    {
+      "record_id": "train_1",
+      "project_group": "train_0",
+      "partition": "train",
+      "baseline_at": "2021-01-01T00:00:00Z",
+      "completed_at": "2022-01-01T00:00:00Z",
+      "planned_cost": "1000",
+      "planned_working_days": 20,
+      "actual_cost": "1200.0",
+      "actual_working_days": 22.0
+    },
+    {
+      "record_id": "train_2",
+      "project_group": "train_0",
+      "partition": "train",
+      "baseline_at": "2021-01-01T00:00:00Z",
+      "completed_at": "2022-01-01T00:00:00Z",
+      "planned_cost": "1500",
+      "planned_working_days": 10,
+      "actual_cost": "1800.0",
+      "actual_working_days": 11.0
+    },
+    {
+      "record_id": "train_3",
+      "project_group": "train_0",
+      "partition": "train",
+      "baseline_at": "2021-01-01T00:00:00Z",
+      "completed_at": "2022-01-01T00:00:00Z",
+      "planned_cost": "1500",
+      "planned_working_days": 20,
+      "actual_cost": "1800.0",
+      "actual_working_days": 22.0
+    },
+    {
+      "record_id": "train_4",
+      "project_group": "train_0",
+      "partition": "train",
+      "baseline_at": "2021-01-01T00:00:00Z",
+      "completed_at": "2022-01-01T00:00:00Z",
+      "planned_cost": "2500",
+      "planned_working_days": 10,
+      "actual_cost": "3000.0",
+      "actual_working_days": 11.0
+    },
+    {
+      "record_id": "train_5",
+      "project_group": "train_1",
+      "partition": "train",
+      "baseline_at": "2021-01-01T00:00:00Z",
+      "completed_at": "2022-01-01T00:00:00Z",
+      "planned_cost": "2500",
+      "planned_working_days": 20,
+      "actual_cost": "3000.0",
+      "actual_working_days": 22.0
+    },
+    {
+      "record_id": "train_6",
+      "project_group": "train_1",
+      "partition": "train",
+      "baseline_at": "2021-01-01T00:00:00Z",
+      "completed_at": "2022-01-01T00:00:00Z",
+      "planned_cost": "4000",
+      "planned_working_days": 10,
+      "actual_cost": "4800.0",
+      "actual_working_days": 11.0
+    },
+    {
+      "record_id": "train_7",
+      "project_group": "train_1",
+      "partition": "train",
+      "baseline_at": "2021-01-01T00:00:00Z",
+      "completed_at": "2022-01-01T00:00:00Z",
+      "planned_cost": "4000",
+      "planned_working_days": 20,
+      "actual_cost": "4800.0",
+      "actual_working_days": 22.0
+    },
+    {
+      "record_id": "train_8",
+      "project_group": "train_1",
+      "partition": "train",
+      "baseline_at": "2021-01-01T00:00:00Z",
+      "completed_at": "2022-01-01T00:00:00Z",
+      "planned_cost": "6000",
+      "planned_working_days": 10,
+      "actual_cost": "7200.0",
+      "actual_working_days": 11.0
+    },
+    {
+      "record_id": "train_9",
+      "project_group": "train_1",
+      "partition": "train",
+      "baseline_at": "2021-01-01T00:00:00Z",
+      "completed_at": "2022-01-01T00:00:00Z",
+      "planned_cost": "6000",
+      "planned_working_days": 20,
+      "actual_cost": "7200.0",
+      "actual_working_days": 22.0
+    },
+    {
+      "record_id": "calibration_0",
+      "project_group": "calibration_0",
+      "partition": "calibration",
+      "baseline_at": "2023-01-01T00:00:00Z",
+      "completed_at": "2024-01-01T00:00:00Z",
+      "planned_cost": "1300",
+      "planned_working_days": 12,
+      "actual_cost": "1560.0",
+      "actual_working_days": 13.200000000000001
+    },
+    {
+      "record_id": "calibration_1",
+      "project_group": "calibration_0",
+      "partition": "calibration",
+      "baseline_at": "2023-01-01T00:00:00Z",
+      "completed_at": "2024-01-01T00:00:00Z",
+      "planned_cost": "1900",
+      "planned_working_days": 18,
+      "actual_cost": "2280.0",
+      "actual_working_days": 19.8
+    },
+    {
+      "record_id": "calibration_2",
+      "project_group": "calibration_0",
+      "partition": "calibration",
+      "baseline_at": "2023-01-01T00:00:00Z",
+      "completed_at": "2024-01-01T00:00:00Z",
+      "planned_cost": "3000",
+      "planned_working_days": 15,
+      "actual_cost": "3600.0",
+      "actual_working_days": 16.5
+    },
+    {
+      "record_id": "calibration_3",
+      "project_group": "calibration_0",
+      "partition": "calibration",
+      "baseline_at": "2023-01-01T00:00:00Z",
+      "completed_at": "2024-01-01T00:00:00Z",
+      "planned_cost": "3500",
+      "planned_working_days": 19,
+      "actual_cost": "4200.0",
+      "actual_working_days": 20.900000000000002
+    },
+    {
+      "record_id": "calibration_4",
+      "project_group": "calibration_0",
+      "partition": "calibration",
+      "baseline_at": "2023-01-01T00:00:00Z",
+      "completed_at": "2024-01-01T00:00:00Z",
+      "planned_cost": "4500",
+      "planned_working_days": 17,
+      "actual_cost": "5400.0",
+      "actual_working_days": 18.700000000000003
+    },
+    {
+      "record_id": "test_0",
+      "project_group": "test_0",
+      "partition": "test",
+      "baseline_at": "2025-01-01T00:00:00Z",
+      "completed_at": "2026-01-01T00:00:00Z",
+      "planned_cost": "1800",
+      "planned_working_days": 11,
+      "actual_cost": "2160.0",
+      "actual_working_days": 12.100000000000001
+    },
+    {
+      "record_id": "test_1",
+      "project_group": "test_0",
+      "partition": "test",
+      "baseline_at": "2025-01-01T00:00:00Z",
+      "completed_at": "2026-01-01T00:00:00Z",
+      "planned_cost": "2200",
+      "planned_working_days": 16,
+      "actual_cost": "2640.0",
+      "actual_working_days": 17.6
+    },
+    {
+      "record_id": "test_2",
+      "project_group": "test_0",
+      "partition": "test",
+      "baseline_at": "2025-01-01T00:00:00Z",
+      "completed_at": "2026-01-01T00:00:00Z",
+      "planned_cost": "3200",
+      "planned_working_days": 14,
+      "actual_cost": "3840.0",
+      "actual_working_days": 15.400000000000002
+    },
+    {
+      "record_id": "test_3",
+      "project_group": "test_0",
+      "partition": "test",
+      "baseline_at": "2025-01-01T00:00:00Z",
+      "completed_at": "2026-01-01T00:00:00Z",
+      "planned_cost": "4200",
+      "planned_working_days": 18,
+      "actual_cost": "5040.0",
+      "actual_working_days": 19.8
+    },
+    {
+      "record_id": "test_4",
+      "project_group": "test_0",
+      "partition": "test",
+      "baseline_at": "2025-01-01T00:00:00Z",
+      "completed_at": "2026-01-01T00:00:00Z",
+      "planned_cost": "5000",
+      "planned_working_days": 13,
+      "actual_cost": "6000.0",
+      "actual_working_days": 14.3
+    }
+  ]
+}
