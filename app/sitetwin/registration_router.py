@@ -6,8 +6,12 @@ from sqlalchemy import func, select
 from app.accounts.security import Auth
 from app.core.db import DB
 from app.projects.access import project_access
+from app.sitetwin.candidate_schemas import SiteCandidateInput, SiteCandidatePreview
+from app.sitetwin.candidate_service import preview_candidates
 from app.sitetwin.corner_schemas import SiteCornerInput, SiteCornerPreview
 from app.sitetwin.corner_service import preview_corners
+from app.sitetwin.match_schemas import SiteMatchInput, SiteMatchPreview
+from app.sitetwin.match_service import preview_matches
 from app.sitetwin.pose_schemas import SitePoseInput, SitePosePreview
 from app.sitetwin.pose_service import preview_pose
 from app.sitetwin.registration_models import SiteRegistration
@@ -93,6 +97,18 @@ async def estimate_camera_pose(project_id: UUID, payload: SitePoseInput, auth: A
 @router.post("/suggest-pixels/", response_model=SiteCornerPreview)
 async def suggest_reference_pixels(project_id: UUID, payload: SiteCornerInput, auth: Auth, db: DB):
     return await preview_corners(db, auth, project_id, payload)
+
+
+@router.post("/match-pixels/", response_model=SiteMatchPreview)
+async def match_reference_pixels(project_id: UUID, payload: SiteMatchInput, auth: Auth, db: DB):
+    return await preview_matches(db, auth, project_id, payload)
+
+
+@router.post("/review-candidates/", response_model=SiteCandidatePreview)
+async def review_photo_candidates(
+    project_id: UUID, payload: SiteCandidateInput, auth: Auth, db: DB
+):
+    return await preview_candidates(db, auth, project_id, payload)
 
 
 @router.post(

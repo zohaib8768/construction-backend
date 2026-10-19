@@ -2,7 +2,7 @@
 
 > Repository layout note: recorded verification commands/results and `apps/api`/`apps/web` paths below belong to the previous workspace layout. They are preserved as historical evidence, not fresh validation of the standalone split. Current backend paths, separate frontend startup/checks and split verification are documented in [repository layout](33_REPOSITORY_LAYOUT.md).
 
-P09.2a implements deterministic projection and human review of supplied camera parameters. Full P09.2 visual detection and real-world registration evaluation remain pending. Executed supplied-camera checks belong in [verification](27_P09_REGISTRATION_VERIFICATION.md). P09.2b adds a separate [optional pose preview](31_CAMERA_POSE_PREVIEW.md) from known intrinsics and 6–24 manually matched non-coplanar points; the supplied-camera path below remains available.
+P09.2a implements deterministic projection and human review of supplied camera parameters. Full P09.2 first-photo IFC recognition and real-world registration evaluation remain pending. Executed supplied-camera checks belong in [verification](27_P09_REGISTRATION_VERIFICATION.md). P09.2b adds a separate [optional pose preview](31_CAMERA_POSE_PREVIEW.md) from known intrinsics and 6–24 manually matched non-coplanar points; the supplied-camera path below remains available.
 
 ## Prepare and register
 
@@ -20,7 +20,7 @@ The server derives each world point from the pinned IFC mesh and inverts the exi
 
 Residuals compare the supplied image coordinates with the supplied camera's projection. They are not independent accuracy, uncertainty, visibility or progress estimates. Even zero residual does not prove that a vertex is visible, a point was correctly labelled, the calibration is genuine or the scene matches the IFC model. No numerical acceptance threshold is invented. Human verification covers this saved evidence scope only.
 
-Depth≤1e-6m is `behind_camera` with null projection/residual. Positive-depth out-of-image points retain projected pixels and residual but are `outside_image`. Either makes aggregate RMSE/maximum unavailable and blocks verification; comments/rejection remain available. Lens distortion, skew, automatic feature detection/matching, occlusion, ongoing camera tracking and GIS alignment are unsupported. The later optional linear pose preview has its own bounded support and fitting diagnostics; it does not change the saved projection/review scope. These inputs reject or remain explicitly outside the workflow; no engineering or certified construction-progress claim follows.
+Depth≤1e-6m is `behind_camera` with null projection/residual. Positive-depth out-of-image points retain projected pixels and residual but are `outside_image`. Either makes aggregate RMSE/maximum unavailable and blocks verification; comments/rejection remain available. Lens distortion, skew, unassisted IFC identity recognition, occlusion, ongoing camera tracking and GIS alignment are unsupported. Separate optional [reference-photo patch matching](35_REFERENCE_PHOTO_MATCHING.md) supplies bounded proposals for human inspection; it does not establish physical identity. The later optional linear pose preview has its own bounded support and fitting diagnostics; it does not change the saved projection/review scope. These inputs reject or remain explicitly outside the workflow; no engineering or certified construction-progress claim follows.
 
 ## Resources, retention and rollback
 
@@ -31,3 +31,5 @@ Back up database/media together. Stop API/worker writers before an intentional s
 The synthetic fixture `fixtures/site-registrations/analytic-column.json` invents a camera and analytic pixels for the unmodified, separately attributed buildingSMART inch-column geometry. The checkerboard is merely an unrelated pixel canvas, not a column photograph or permissioned site pair. Normal startup imports none of these fixtures.
 
 For local batch diagnostics over saved registration JSON, including separate calibration/evaluation labels and project groups, use [offline evaluation preparation](30_REGISTRATION_EVALUATION.md). It requires no servers or AI calls. Its synthetic arithmetic checks do not complete P09.2 or establish real-world accuracy.
+
+The bounded matcher-v2 follow-up searches nine fixed reference scale/angle samples and returns the winning sampling diagnostics; it does not estimate physical scale/pose or semantic IFC identity. Generated native IFC views remain synthetic development fixtures. Current method, verification and retained errors are in [textured IFC matching](37_TEXTURED_IFC_MATCHING.md).

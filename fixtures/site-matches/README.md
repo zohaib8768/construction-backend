@@ -1,0 +1,9 @@
+# Synthetic matcher evaluation example
+
+Original CC0-1.0 development fixture, 2026-10-19. These texture canvases do not depict a building or physical IFC scene. All exported identities, world references, model/source marker hashes and reviewed status are invented solely to test the offline evaluator. Nothing was uploaded, verified by an actual reviewer or seeded into the application.
+
+`source.png` is a 96 × 96 grayscale canvas from NumPy's `default_rng(20261019)`, with integer samples in [40,160). `target.png` translates it (+4, −3) pixels, increases retained values by 20, leaves uncovered pixels zero and replaces rows/columns 49 onward with a constant 80 patch. Three visible point labels follow the exact integer displacement; the fourth is explicitly unmatchable. All data belongs to one development group; there is no independent evaluation split or real-site accuracy evidence.
+
+`synthetic-matches.json` retains the complete declared source reference, camera, image hashes, explicit 2 px scoring tolerance and withheld target labels. Expected development diagnostics are three correct proposals, one correct rejection, zero visible proposal error and an empty/null evaluation split. Those expectations follow the constructed images and labels, not measured site performance. The evaluator computes them from the actual PNGs; no results are hard-coded in the tool.
+
+The source export is derived from the earlier CC0 synthetic registration arithmetic fixture, with four spaced references and recomputed projection/hash. The regeneration/byte-equality test is `scripts/tests/test_site_match_evaluation.py::test_retained_example_matches_regeneration_and_has_no_evaluation_holdout`. See [evaluation usage](../../docs/36_PHOTO_MATCH_EVALUATION.md) for the network-free Docker command and private real-data contract. There is no IFC source file associated with these invented native references; use genuine authorized exported evidence for real evaluations.

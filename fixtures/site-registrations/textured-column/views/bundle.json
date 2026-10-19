@@ -1,0 +1,560 @@
+{
+  "schema_version": "textured-ifc-views/1.0.0",
+  "is_demo_data": true,
+  "project_group": "buildingsmart-inch-column",
+  "split": "development",
+  "source_ifc_sha256": "58bb9b2cae96edf2c368de95f526650f3f282e4e7fc37c0065c501bdbeed00a1",
+  "source_ifc_fixture": "ifc/column-straight-rectangle-tessellation.ifc",
+  "element_key": "ifc:71",
+  "texture_sha256": "7407b19ba63dc76177cf3e1a37b5f112290f69e7bcfd8baa8682affc6bfd0a91",
+  "views": [
+    {
+      "name": "reference",
+      "filename": "reference.png",
+      "sha256": "65c9bb39daa60e18247e8f62fdfed9c8d9bbccb2a6c1d7c4e4bca6318cb8ac32",
+      "calibration": {
+        "model": "rectified_pinhole",
+        "fx_px": 650.0,
+        "fy_px": 650.0,
+        "cx_px": 256.0,
+        "cy_px": 192.0,
+        "rotation_world_to_camera": [
+          [
+            0.8320502943378437,
+            0.5547001962252291,
+            0.0
+          ],
+          [
+            0.14824986333222026,
+            -0.22237479499833038,
+            -0.9636241116594317
+          ],
+          [
+            -0.5345224838248488,
+            0.8017837257372732,
+            -0.2672612419124244
+          ]
+        ],
+        "translation_world_to_camera_m": [
+          -13.187664345137087,
+          2.6434136631041527,
+          8.216465812362046
+        ],
+        "provenance": "Synthetic predeclared virtual camera; independently chosen zoom/roll. AI-generated texture on licensed native IFC geometry. No physical camera calibration or real site.",
+        "confirm_preview_coordinates": true
+      },
+      "points": [
+        {
+          "label": "V1",
+          "vertex_index": 1,
+          "world_point_m": [
+            11.074399999999999,
+            7.2136,
+            1.2191999999999998
+          ],
+          "observed_pixel": [
+            258.36190194448653,
+            318.24896939176364
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V2",
+          "vertex_index": 2,
+          "world_point_m": [
+            10.8712,
+            7.2136,
+            1.2191999999999998
+          ],
+          "observed_pixel": [
+            244.35361037488147,
+            314.0150393562043
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V3",
+          "vertex_index": 3,
+          "world_point_m": [
+            11.074399999999999,
+            7.4168,
+            1.2191999999999998
+          ],
+          "observed_pixel": [
+            267.5665078211444,
+            311.9416347009097
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V4",
+          "vertex_index": 4,
+          "world_point_m": [
+            10.8712,
+            7.4168,
+            4.2672
+          ],
+          "observed_pixel": [
+            253.46023766597938,
+            56.24399288943758
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V5",
+          "vertex_index": 5,
+          "world_point_m": [
+            10.8712,
+            7.2136,
+            4.2672
+          ],
+          "observed_pixel": [
+            243.00767660663038,
+            57.27303396493295
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V6",
+          "vertex_index": 6,
+          "world_point_m": [
+            11.074399999999999,
+            7.2136,
+            4.2672
+          ],
+          "observed_pixel": [
+            258.6391307309466,
+            57.98590222281874
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V7",
+          "vertex_index": 7,
+          "world_point_m": [
+            11.074399999999999,
+            7.4168,
+            4.2672
+          ],
+          "observed_pixel": [
+            268.8929901159659,
+            56.924775225980284
+          ],
+          "matchability": "visible"
+        }
+      ],
+      "declared_zoom": 1.0,
+      "declared_roll_deg": 0
+    },
+    {
+      "name": "zoom-roll",
+      "filename": "zoom-roll.png",
+      "sha256": "6837e8d8d3d994c078e81e925686d6a10b81a7fd56b18ff70e3f53564b5d8170",
+      "calibration": {
+        "model": "rectified_pinhole",
+        "fx_px": 812.5,
+        "fy_px": 812.5,
+        "cx_px": 256.0,
+        "cy_px": 192.0,
+        "rotation_world_to_camera": [
+          [
+            0.7653289800081197,
+            0.5933540774778995,
+            0.24940427241745894
+          ],
+          [
+            0.3585488343942083,
+            -0.07123058249942975,
+            -0.930789416286706
+          ],
+          [
+            -0.5345224838248488,
+            0.8017837257372732,
+            -0.2672612419124244
+          ]
+        ],
+        "translation_world_to_camera_m": [
+          -13.422471379494999,
+          -0.8598771661832487,
+          8.216465812362046
+        ],
+        "provenance": "Synthetic predeclared virtual camera; independently chosen zoom/roll. AI-generated texture on licensed native IFC geometry. No physical camera calibration or real site.",
+        "confirm_preview_coordinates": true
+      },
+      "points": [
+        {
+          "label": "V1",
+          "vertex_index": 1,
+          "world_point_m": [
+            11.074399999999999,
+            7.2136,
+            1.2191999999999998
+          ],
+          "observed_pixel": [
+            218.00723048023508,
+            345.19805660472537
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V2",
+          "vertex_index": 2,
+          "world_point_m": [
+            10.8712,
+            7.2136,
+            1.2191999999999998
+          ],
+          "observed_pixel": [
+            202.46329437969172,
+            335.55396283521213
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V3",
+          "vertex_index": 3,
+          "world_point_m": [
+            11.074399999999999,
+            7.4168,
+            1.2191999999999998
+          ],
+          "observed_pixel": [
+            231.16151157886605,
+            340.56044389297153
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V4",
+          "vertex_index": 4,
+          "world_point_m": [
+            10.8712,
+            7.4168,
+            4.2672
+          ],
+          "observed_pixel": [
+            296.85377262027475,
+            27.265534744933575
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V5",
+          "vertex_index": 5,
+          "world_point_m": [
+            10.8712,
+            7.2136,
+            4.2672
+          ],
+          "observed_pixel": [
+            283.90035498700007,
+            25.126354093529386
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V6",
+          "vertex_index": 6,
+          "world_point_m": [
+            11.074399999999999,
+            7.2136,
+            4.2672
+          ],
+          "observed_pixel": [
+            302.543256686175,
+            31.044223957345622
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V7",
+          "vertex_index": 7,
+          "world_point_m": [
+            11.074399999999999,
+            7.4168,
+            4.2672
+          ],
+          "observed_pixel": [
+            315.26714103015144,
+            33.080379111629924
+          ],
+          "matchability": "visible"
+        }
+      ],
+      "declared_zoom": 1.25,
+      "declared_roll_deg": 15
+    },
+    {
+      "name": "wide-roll",
+      "filename": "wide-roll.png",
+      "sha256": "6851c32209123b9534d811fd6c6020cdaf5b6f8746be55470cdbc81f6a0a8b7a",
+      "calibration": {
+        "model": "rectified_pinhole",
+        "fx_px": 520.0,
+        "fy_px": 520.0,
+        "cx_px": 256.0,
+        "cy_px": 192.0,
+        "rotation_world_to_camera": [
+          [
+            0.8420687561365686,
+            0.4782444132852261,
+            -0.24940427241745894
+          ],
+          [
+            -0.07215209092137573,
+            -0.35836453270981916,
+            -0.930789416286706
+          ],
+          [
+            -0.5345224838248488,
+            0.8017837257372732,
+            -0.2672612419124244
+          ]
+        ],
+        "translation_world_to_camera_m": [
+          -12.054139779303851,
+          5.966560219698632,
+          8.216465812362046
+        ],
+        "provenance": "Synthetic predeclared virtual camera; independently chosen zoom/roll. AI-generated texture on licensed native IFC geometry. No physical camera calibration or real site.",
+        "confirm_preview_coordinates": true
+      },
+      "points": [
+        {
+          "label": "V1",
+          "vertex_index": 1,
+          "world_point_m": [
+            11.074399999999999,
+            7.2136,
+            1.2191999999999998
+          ],
+          "observed_pixel": [
+            283.9656478323964,
+            289.0686678975878
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V2",
+          "vertex_index": 2,
+          "world_point_m": [
+            10.8712,
+            7.2136,
+            1.2191999999999998
+          ],
+          "observed_pixel": [
+            272.2642139619137,
+            288.69742812119995
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V3",
+          "vertex_index": 3,
+          "world_point_m": [
+            11.074399999999999,
+            7.4168,
+            1.2191999999999998
+          ],
+          "observed_pixel": [
+            289.7724543885942,
+            282.2888720763987
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V4",
+          "vertex_index": 4,
+          "world_point_m": [
+            10.8712,
+            7.4168,
+            4.2672
+          ],
+          "observed_pixel": [
+            225.92843027331713,
+            87.62168441608326
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V5",
+          "vertex_index": 5,
+          "world_point_m": [
+            10.8712,
+            7.2136,
+            4.2672
+          ],
+          "observed_pixel": [
+            218.06437967367094,
+            90.58112379479502
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V6",
+          "vertex_index": 6,
+          "world_point_m": [
+            11.074399999999999,
+            7.2136,
+            4.2672
+          ],
+          "observed_pixel": [
+            230.29104297200675,
+            87.8954116596063
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V7",
+          "vertex_index": 7,
+          "world_point_m": [
+            11.074399999999999,
+            7.4168,
+            4.2672
+          ],
+          "observed_pixel": [
+            237.9949051504648,
+            84.9523204069143
+          ],
+          "matchability": "visible"
+        }
+      ],
+      "declared_zoom": 0.8,
+      "declared_roll_deg": -15
+    },
+    {
+      "name": "occluded",
+      "filename": "occluded.png",
+      "sha256": "cefd0b244a1799043d6b31e5ab194b9d35b65a159984ac6a05c089d88c2bd8e5",
+      "calibration": {
+        "model": "rectified_pinhole",
+        "fx_px": 812.5,
+        "fy_px": 812.5,
+        "cx_px": 256.0,
+        "cy_px": 192.0,
+        "rotation_world_to_camera": [
+          [
+            0.7653289800081197,
+            0.5933540774778995,
+            0.24940427241745894
+          ],
+          [
+            0.3585488343942083,
+            -0.07123058249942975,
+            -0.930789416286706
+          ],
+          [
+            -0.5345224838248488,
+            0.8017837257372732,
+            -0.2672612419124244
+          ]
+        ],
+        "translation_world_to_camera_m": [
+          -13.422471379494999,
+          -0.8598771661832487,
+          8.216465812362046
+        ],
+        "provenance": "Synthetic predeclared virtual camera; independently chosen zoom/roll. AI-generated texture on licensed native IFC geometry. No physical camera calibration or real site.",
+        "confirm_preview_coordinates": true
+      },
+      "points": [
+        {
+          "label": "V1",
+          "vertex_index": 1,
+          "world_point_m": [
+            11.074399999999999,
+            7.2136,
+            1.2191999999999998
+          ],
+          "observed_pixel": null,
+          "matchability": "unmatchable"
+        },
+        {
+          "label": "V2",
+          "vertex_index": 2,
+          "world_point_m": [
+            10.8712,
+            7.2136,
+            1.2191999999999998
+          ],
+          "observed_pixel": null,
+          "matchability": "unmatchable"
+        },
+        {
+          "label": "V3",
+          "vertex_index": 3,
+          "world_point_m": [
+            11.074399999999999,
+            7.4168,
+            1.2191999999999998
+          ],
+          "observed_pixel": null,
+          "matchability": "unmatchable"
+        },
+        {
+          "label": "V4",
+          "vertex_index": 4,
+          "world_point_m": [
+            10.8712,
+            7.4168,
+            4.2672
+          ],
+          "observed_pixel": [
+            296.85377262027475,
+            27.265534744933575
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V5",
+          "vertex_index": 5,
+          "world_point_m": [
+            10.8712,
+            7.2136,
+            4.2672
+          ],
+          "observed_pixel": [
+            283.90035498700007,
+            25.126354093529386
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V6",
+          "vertex_index": 6,
+          "world_point_m": [
+            11.074399999999999,
+            7.2136,
+            4.2672
+          ],
+          "observed_pixel": [
+            302.543256686175,
+            31.044223957345622
+          ],
+          "matchability": "visible"
+        },
+        {
+          "label": "V7",
+          "vertex_index": 7,
+          "world_point_m": [
+            11.074399999999999,
+            7.4168,
+            4.2672
+          ],
+          "observed_pixel": [
+            315.26714103015144,
+            33.080379111629924
+          ],
+          "matchability": "visible"
+        }
+      ],
+      "declared_zoom": 1.25,
+      "declared_roll_deg": 15
+    }
+  ],
+  "limitations": [
+    "Synthetic render/AI material; no real project or independent real-world benchmark.",
+    "Native geometry and predeclared cameras generate labels; all views stay in one development group.",
+    "The occluder is a declared synthetic image-space mask, not physical visibility inference."
+  ]
+}

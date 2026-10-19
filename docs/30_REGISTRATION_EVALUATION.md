@@ -66,3 +66,7 @@ The first check attempt could not initialize Ruff's cache on the read-only appli
 All one-shot verification containers were automatically removed. No application services were started, images built/downloaded or host build caches created. No hosted inference was requested. The existing private `.env`, runtime images, persistent volumes and unrelated applications were left intact.
 
 Changed files: `scripts/evaluate-site-registrations.py`, `scripts/tests/test_site_registration_evaluation.py`, `scripts/check.sh`, `fixtures/site-registrations/synthetic-evaluation.json`, its fixture README, the repository README, this runbook, the registration runbook, ADR-070 and the implementation backlog. Runtime application modules and existing fixtures were unchanged.
+
+## Evaluating actual image matches
+
+For the pinned reference-photo matcher, use the separate [photo match evaluator](36_PHOTO_MATCH_EVALUATION.md). It reads preview bytes and reports withheld-label proposal precision, visible recall, abstention counts and conditional error. This original tool remains a saved-camera projection diagnostic; neither tool establishes independent real-site accuracy by itself.
