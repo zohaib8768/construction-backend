@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 
 from app.accounts.router import router as accounts
+from app.agent.router import router as agent
 from app.assistant.router import router as assistant
 from app.core.config import get_settings
 from app.core.health import router as health
@@ -34,8 +35,8 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message
 logger = logging.getLogger("api")
 app = FastAPI(
     title="Construction AI Assistant",
-    version="0.9.4",
-    description="Local conceptual massing, IFC4 import and revision review, deterministic estimates, schedules and scenarios with an optional grounded assistant. Human review required; no engineering certification.",
+    version="0.10.0",
+    description="Local conceptual massing, IFC4 import and revision review, deterministic estimates, schedules and scenarios with a confirmation-bound project agent and grounded assistant. Human review required; no engineering certification.",
     responses={
         status: {"model": ErrorRead}
         for status in [401, 403, 404, 409, 413, 415, 422, 429, 500, 503]
@@ -43,6 +44,7 @@ app = FastAPI(
 )
 for router in (
     accounts,
+    agent,
     projects,
     assets,
     design,

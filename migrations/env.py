@@ -4,6 +4,7 @@ from alembic import context
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.accounts import models as accounts  # noqa: F401
+from app.agent import models as agent  # noqa: F401
 from app.assistant import models as assistant  # noqa: F401
 from app.audit import models as audit  # noqa: F401
 from app.core.config import get_settings

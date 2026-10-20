@@ -450,11 +450,14 @@ class OllamaProvider(IndexedPlanning):
         prompt_version: str,
         manifest: dict,
         format_schema: dict | None = None,
+        context_limit: int = MAX_CONTEXT_BYTES,
     ) -> tuple[T, ProviderTrace]:
         self.enabled()
         format_schema = format_schema if format_schema is not None else schema.model_json_schema()
         content = json.dumps(context, ensure_ascii=False, separators=(",", ":"))
-        if len((system + content + json.dumps(format_schema)).encode()) > MAX_CONTEXT_BYTES:
+        if len((system + content + json.dumps(format_schema)).encode()) > min(
+            context_limit, MAX_CONTEXT_BYTES
+        ):
             raise ProviderError(
                 "context_limit",
                 "The request exceeds the local AI context limit. Use a shorter question or brief.",
@@ -798,6 +801,7 @@ class OpenAIProvider(IndexedPlanning):
         prompt_version: str,
         manifest: dict,
         format_schema: dict | None = None,
+        context_limit: int = MAX_CONTEXT_BYTES,
     ) -> tuple[T, ProviderTrace]:
         model, key = self.enabled()
         format_schema = format_schema if format_schema is not None else schema.model_json_schema()
@@ -824,7 +828,7 @@ class OpenAIProvider(IndexedPlanning):
             }
             system += " For this provider field_sources is an object with every field_order name as a required key, not an array. Each key selects its corresponding allowed_sources clause index or null."
         content = json.dumps(context, ensure_ascii=False, separators=(",", ":"))
-        if len((system + content + json.dumps(format_schema)).encode()) > MAX_CONTEXT_BYTES:
+        if len((system + content + json.dumps(format_schema)).encode()) > min(context_limit, 32768):
             raise ProviderError(
                 "context_limit",
                 "The request exceeds the AI context limit. Use a shorter question or brief.",
@@ -837,7 +841,9 @@ class OpenAIProvider(IndexedPlanning):
             "text": {
                 "format": {
                     "type": "json_schema",
-                    "name": "indexed_brief" if schema is IndexedBriefPlan else "indexed_answer",
+                    "name": "indexed_brief"
+                    if schema is IndexedBriefPlan
+                    else ("agent_plan" if schema.__name__ == "AgentPlan" else "indexed_answer"),
                     "schema": format_schema,
                     "strict": True,
                 }
