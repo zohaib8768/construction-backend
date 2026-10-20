@@ -55,3 +55,7 @@ The user selected calibration/registration workflow first because permissioned l
 ## Provider configuration maintenance
 
 Current setup and verification boundaries are in [AI provider configuration](29_AI_PROVIDER_CONFIGURATION.md). P06 genuine Ollama evaluations remain historical local-provider evidence; they do not verify OpenAI. No OpenAI key is available for this change, so verification uses mock-provider checks until an authorized live request is executed. Neither provider may calculate business results, alter sources, approve work or save a concept automatically.
+
+## P10 bounded tool planning
+
+The project agent extends P06 read-only selection with strict application-owned decisions: inspect, select a validated tool, ask, unsupported or finish with saved fact indexes. The model can propose tool inputs; existing API schemas/permissions/calculations remain authoritative and every non-GET stops for human confirmation. Current project/session/role is checked before publication/execution; no prompt can supply its own credential, route, project override or confirmation. Exact tool evidence is server-rendered; guidance is labelled. Discovery/decision/context/time limits and local attachment body omission are explicit. Provider transport remains OpenAI by default or configured Ollama, with no fallback/remote tools and no file bytes in text planning. Genuine-model checks are opt-in and separate from scripted orchestration tests; doc 42 records the actual current result and limitations.
