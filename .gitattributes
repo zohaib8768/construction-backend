@@ -1,0 +1,8 @@
+# Keep text checkouts consistent across operating systems.
+* text=auto eol=lf
+
+# Do not normalize image bytes or use text merges for them.
+*.png binary
+
+# IFC fixture provenance depends on the original source bytes.
+*.ifc -text

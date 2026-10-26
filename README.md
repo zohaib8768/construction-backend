@@ -156,3 +156,10 @@ First-photo candidate appearance review: `docs/38_FIRST_PHOTO_CANDIDATE_REVIEW.m
 Use **Ask agent** in the bottom-right corner of any signed-in page to coordinate existing project operations through reviewed tools. No initial selections are required: a project page supplies context or the agent asks and resolves an authorized saved project. Account/authentication routes are excluded from its catalogue and dispatch. See [current agent UI](docs/45_REFERENCE_AGENT_UX.md) for the reference-style side panel and frontend verification. Questions, cited evidence and concept briefs now share that one chat; old assistant URLs redirect and saved interactions remain accessible there. Read [unified chat](docs/43_UNIFIED_AGENT_CHAT.md) and [agent workflows](docs/42_AGENT_WORKFLOWS.md) for usage, exact scope, confirmation rules and current acceptance status.
 
 **Chat history:** the workspace menu now starts with **Getting started**, then **Projects** and **Chat history**. Open, rename or confirm deletion of your private chats from `/agent`; **Ask agent** remains available in the bottom-right corner. Contextual assistant links still open the dock. See [chat history and verification](docs/46_CHAT_HISTORY.md).
+
+## Git line endings
+
+Text files use LF line endings through `.gitattributes`, independent of local
+Git settings. Image assets keep their original bytes. Existing files are not
+rewritten by this change.
+IFC fixtures also retain their exact source bytes for provenance checks.
