@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 
 from app.agent.models import AgentEvent, Conversation
 from app.audit.models import AuditEvent
@@ -138,3 +138,64 @@ async def test_full_chat_can_be_renamed_and_deleted_without_deleting_project(cli
     assert (await client.get(base)).status_code == 404
     assert (await client.get("/api/v1/agent/conversations/")).json()["items"] == []
     assert (await client.get(f"/api/v1/projects/{project['id']}/")).status_code == 200
+
+
+@pytest.mark.parametrize("busy", [False, True])
+async def test_full_chat_can_cancel_pending_action_but_busy_lease_still_blocks(client, busy):
+    conversation, project = await setup(client)
+    base = f"/api/v1/agent/conversations/{conversation['id']}/"
+    tool = await tool_name(client, "PUT", "/projects/{project_id}/")
+    pending = (
+        await propose(client, conversation, tool, {"body": {**PROJECT, "name": "Not applied"}})
+    ).json()["events"][-1]
+    async with session_factory() as db:
+        count = await db.scalar(
+            select(func.count())
+            .select_from(AgentEvent)
+            .where(AgentEvent.conversation_id == conversation["id"])
+        )
+        db.add_all(
+            [
+                AgentEvent(
+                    conversation_id=conversation["id"],
+                    kind="assistant",
+                    state="completed",
+                    revision=0,
+                    payload={"message": "Saved"},
+                )
+                for _ in range(300 - count)
+            ]
+        )
+        if busy:
+            await db.execute(
+                update(Conversation)
+                .where(Conversation.id == conversation["id"])
+                .values(lease_token=uuid4(), busy_until=datetime.now(UTC) + timedelta(minutes=2))
+            )
+        await db.commit()
+    response = await write(client, "POST", base + f"actions/{pending['id']}/cancel/")
+    assert response.status_code == (409 if busy else 200), response.text
+    if not busy:
+        assert (
+            await write(client, "POST", base + f"actions/{pending['id']}/cancel/")
+        ).status_code == 200
+    async with session_factory() as db:
+        event = await db.scalar(select(AgentEvent).where(AgentEvent.id == pending["id"]))
+        assert event.state == ("pending" if busy else "cancelled")
+        assert event.input_hash == pending["input_hash"]
+        assert (
+            await db.scalar(
+                select(func.count())
+                .select_from(AgentEvent)
+                .where(AgentEvent.conversation_id == conversation["id"])
+            )
+            == 300
+        )
+        assert await db.scalar(
+            select(func.count())
+            .select_from(AuditEvent)
+            .where(AuditEvent.action == "agent.cancelled")
+        ) == (0 if busy else 1)
+    assert (await client.get(f"/api/v1/projects/{project['id']}/")).json()["name"] == project[
+        "name"
+    ]

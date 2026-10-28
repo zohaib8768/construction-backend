@@ -163,3 +163,6 @@ Text files use LF line endings through `.gitattributes`, independent of local
 Git settings. Image assets keep their original bytes. Existing files are not
 rewritten by this change.
 IFC fixtures also retain their exact source bytes for provenance checks.
+
+The [2026-10-28 maintenance audit](docs/47_MAINTENANCE_AUDIT.md) records HTTP
+error recovery, full-chat cancellation, dependency updates and verification limits.

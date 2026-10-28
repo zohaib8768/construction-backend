@@ -159,7 +159,7 @@ async def confirm(
 async def cancel(conversation_id: UUID, event_id: UUID, auth: Auth, db: DB):
     identity = service.actor(auth)
     row, current, _ = await service.owner(db, identity, conversation_id, True)
-    await service.available(db, row)
+    await service.available(db, row, enforce_limit=False)
     event = await db.scalar(
         select(AgentEvent)
         .where(AgentEvent.id == event_id, AgentEvent.conversation_id == row.id)
