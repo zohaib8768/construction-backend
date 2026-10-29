@@ -157,6 +157,15 @@ Use **Ask agent** in the bottom-right corner of any signed-in page to coordinate
 
 **Chat history:** the workspace menu now starts with **Getting started**, then **Projects** and **Chat history**. Open, rename or confirm deletion of your private chats from `/agent`; **Ask agent** remains available in the bottom-right corner. Contextual assistant links still open the dock. See [chat history and verification](docs/46_CHAT_HISTORY.md).
 
+## GitHub checks
+
+In GitHub, open **Actions → Backend release checks → Run workflow** to recheck
+a branch without creating a new commit. Pushes and pull requests also run checks.
+Runs for the same branch cancel superseded work and use a 45-minute job limit.
+Failure logs and container cleanup have separate 2- and 3-minute limits within
+that budget; cleanup is best effort if the runner is cancelled or times out.
+The workflow retains read-only repository permissions and local-only AI settings.
+
 ## Git line endings
 
 Text files use LF line endings through `.gitattributes`, independent of local
