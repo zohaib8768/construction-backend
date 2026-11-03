@@ -109,3 +109,14 @@ README relative links and Git whitespace checks passed. No application source,
 dependency lockfile, private environment or persistent data changed. Docker,
 application/integration tests and hosted Actions were not run for this CI/docs
 change; no services, package installations or AI calls were needed.
+
+## Docker context maintenance — 2026-11-03
+
+Extended `.dockerignore` for root/nested local credentials, private keys, CLI and
+editor metadata, logs and host Python/build artifacts. Existing exclusion rules
+remain unchanged. A limited static basename-pattern check covered 21 synthetic
+root/nested paths; none of the 319 tracked files match an added exclusion.
+Git whitespace checks passed. These checks are not Docker's matcher or an image
+build. Application source, lockfiles and private files were not changed; Docker
+builds, application/browser tests and hosted CI were not run locally for this
+configuration/docs change. No services, installations or provider calls were needed.

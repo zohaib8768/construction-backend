@@ -159,6 +159,11 @@ Use **Ask agent** in the bottom-right corner of any signed-in page to coordinate
 
 ## GitHub checks
 
+The Docker build context excludes common local credentials, private key files,
+CLI settings, logs and editor metadata at any depth through `.dockerignore`.
+Host virtual environments and generated Python/build outputs are also excluded.
+Recursive rules follow [Docker's ignore syntax](https://docs.docker.com/build/concepts/context/#syntax).
+
 In GitHub, open **Actions → Backend release checks → Run workflow** to recheck
 a branch without creating a new commit. Pushes and pull requests also run checks.
 Runs for the same branch cancel superseded work and use a 45-minute job limit.

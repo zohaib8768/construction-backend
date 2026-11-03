@@ -18,3 +18,26 @@ htmlcov
 test-results/
 *.log
 .DS_Store
+
+# Local credentials and workstation artifacts, including nested directories.
+**/*.pem
+**/*.key
+**/.npmrc
+**/.pypirc
+**/.netrc
+**/.ssh
+**/.aws
+**/*.log
+**/.DS_Store
+**/.idea
+**/.vscode
+
+# Host Python environments and generated outputs are rebuilt in the image.
+venv
+**/*.py[cod]
+**/*.egg-info
+.coverage
+.coverage.*
+coverage.xml
+build
+dist
