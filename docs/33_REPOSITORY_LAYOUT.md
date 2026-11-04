@@ -120,3 +120,16 @@ Git whitespace checks passed. These checks are not Docker's matcher or an image
 build. Application source, lockfiles and private files were not changed; Docker
 builds, application/browser tests and hosted CI were not run locally for this
 configuration/docs change. No services, installations or provider calls were needed.
+
+## Git staging maintenance — 2026-11-04
+
+Added Git exclusions for local package-manager credentials, SSH/CLI credential
+directories and editor state, including nested copies. Git's `check-ignore
+--no-index` passed with 36 private/artifact example paths at three directory
+depths and 14 public/source/template example paths. The checks used disposable
+repositories with global excludes disabled and also checked private paths in
+this checkout. None of the 319 tracked inputs became newly ignored. Existing
+rules and `.env.example` trackability are preserved; whitespace checks passed.
+Temporary fixtures were removed. Application source and lockfiles did not
+change; application/build/browser tests and hosted CI were not run locally.
+No services, dependencies or AI calls were started for this Git/docs change.

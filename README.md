@@ -173,6 +173,11 @@ The workflow retains read-only repository permissions and local-only AI settings
 
 ## Git line endings
 
+Git ignores local package-manager credentials (`.npmrc`, `.pypirc`, `.netrc`),
+SSH/CLI credential directories (`.ssh/`, `.aws/`), editor state, logs and archived
+local history, including nested copies. Keep shareable configuration in the
+tracked `.env.example` template.
+
 Text files use LF line endings through `.gitattributes`, independent of local
 Git settings. Image assets keep their original bytes. Existing files are not
 rewritten by this change.

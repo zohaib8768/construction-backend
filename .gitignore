@@ -31,3 +31,12 @@ test-results/
 
 # Local legacy history is never published or included in images.
 .local-history/
+
+# Workstation credentials and editor state (also applies in subdirectories).
+.npmrc
+.pypirc
+.netrc
+.ssh/
+.aws/
+.idea/
+.vscode/
