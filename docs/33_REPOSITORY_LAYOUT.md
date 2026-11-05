@@ -133,3 +133,12 @@ rules and `.env.example` trackability are preserved; whitespace checks passed.
 Temporary fixtures were removed. Application source and lockfiles did not
 change; application/build/browser tests and hosted CI were not run locally.
 No services, dependencies or AI calls were started for this Git/docs change.
+
+## CI checkout maintenance — 2026-11-05
+
+Disabled credential persistence on the CI checkout. Offline YAML parsing with
+duplicate-key rejection, checkout-input assertions, exact comparison against
+the previous workflow after removing that input, embedded shell syntax and Git
+whitespace checks passed. Existing permissions, triggers, limits and check
+commands are preserved. Application/build/browser tests and hosted Actions were
+not run locally for this CI/docs change; no services, installs or AI calls were needed.

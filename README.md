@@ -171,6 +171,10 @@ Failure logs and container cleanup have separate 2- and 3-minute limits within
 that budget; cleanup is best effort if the runner is cancelled or times out.
 The workflow retains read-only repository permissions and local-only AI settings.
 
+Every CI checkout sets `persist-credentials: false` so authentication is not
+retained in local Git configuration for subsequent build/test steps; see the
+[checkout input reference](https://github.com/actions/checkout/blob/v4/action.yml).
+
 ## Git line endings
 
 Git ignores local package-manager credentials (`.npmrc`, `.pypirc`, `.netrc`),
