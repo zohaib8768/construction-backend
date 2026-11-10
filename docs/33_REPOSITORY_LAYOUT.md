@@ -142,3 +142,13 @@ the previous workflow after removing that input, embedded shell syntax and Git
 whitespace checks passed. Existing permissions, triggers, limits and check
 commands are preserved. Application/build/browser tests and hosted Actions were
 not run locally for this CI/docs change; no services, installs or AI calls were needed.
+
+## CI result summaries — 2026-11-10
+
+Added a bounded final job summary with environment, aggregate release-command
+and cleanup outcomes. Offline YAML/unique-step/reference checks, exact preservation
+of the old workflow after removing summary additions, shell syntax and six real
+shell renders with simulated outcomes passed. Skipped/missing outcomes remain
+explicit; the summary labels backend-only scope. Whitespace checks passed.
+Application/build/browser tests and hosted Actions were not run locally for this
+CI/docs change. No services, installations or provider calls were needed.
