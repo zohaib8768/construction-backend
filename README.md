@@ -5,6 +5,8 @@
 
 An AI-assisted construction preconstruction product: generate a **constrained conceptual** building from a brief **or** import an existing IFC model; derive traceable quantities; estimate costs and schedules; compare options and revisions; simulate the consequences of controlled changes. SiteTwin supports private photographic evidence, manual observations and human review, plus supplied-camera IFC reference-point projection and optional camera-pose preview from manually matched points. Unassisted first-photo IFC recognition and independent real-world registration evaluation remain future scope.
 
+For development and choosing checks, see the [contributor guide](CONTRIBUTING.md).
+
 ## How to use
 
 1. This is the standalone `construction-backend` repository. The separate `construction-frontend` repository owns the Next.js application, its Docker setup and its tests. Neither requires a sibling filesystem checkout to build or run its own checks.

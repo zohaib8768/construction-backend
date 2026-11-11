@@ -152,3 +152,11 @@ shell renders with simulated outcomes passed. Skipped/missing outcomes remain
 explicit; the summary labels backend-only scope. Whitespace checks passed.
 Application/build/browser tests and hosted Actions were not run locally for this
 CI/docs change. No services, installations or provider calls were needed.
+
+## Contributor documentation — 2026-11-11
+
+Added a standalone contributor guide with verification choices, runtime costs
+and review evidence requirements; linked it from the README. Relative links,
+four command references, shell syntax, executable script paths and Git whitespace
+checks passed. This documentation-only change did not execute application tests,
+builds, browser workflows or hosted CI. No services, installs or AI calls were needed.
