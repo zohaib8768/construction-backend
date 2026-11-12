@@ -91,3 +91,36 @@ Acceptance used a separate temporary Compose project and databases, not the norm
 Completed: removed the temporary QA project/network, PostgreSQL/media volumes (including test/smoke databases), runtime/helper/build containers, all three frontend QA tags and recorded prior QA images, and temporary tooling/browser/report files. Inventory confirmed no remaining `construction-agent-*` container/image or QA volume. The normal `construction-ai` data/media/Redis/Ollama volumes, original application images, private `.env`, ignored legacy history and unrelated running services were preserved. Shared Docker build cache was retained to avoid pruning unrelated work. Changes are not committed or pushed in this task.
 
 Genuine OpenAI evaluation was separately authorized. The initial approved call failed strict envelope validation (`invalid message count`); a single diagnostic returned one valid final plan. After explicit approval for up to eight additional requests, two requests hit a skipped-schema discovery failure. Five further requests successfully inspected/read the synthetic project and rendered saved evidence, then asked for confirmation instead of preparing the requested rename proposal. **Seven of the eight additional requests were used**, with no further calls, write confirmations or photo transfers. The served snapshot was `gpt-5.4-mini-2026-03-17` under the configured `gpt-5.4-mini` alias. This verifies a genuine read and safe abstention, not an end-to-end genuine write proposal or broad model reliability. Discovery recovery and a clearer proposal/confirmation prompt were added; the final prompt clarification was not rerun live. Deterministic/scripted provider tests and actual domain/browser execution remain separate evidence.
+
+
+## Chat reliability — 2026-11-11
+
+Changed `app/agent/planner.py` and `app/agent/service.py`, with regressions in
+`tests/test_agent_planner.py`. Planner prompt version is `project-agent/1.2.0`.
+The provider's structured schema now limits tool identifiers to discovered groups
+and exact tool names. `finish` is unavailable without a completed tool result,
+and the server independently rejects evidence-free completion. Error feedback
+distinguishes invalid inputs, capacity, unavailable services and timeouts without
+exposing raw transport details. Audit failures retain a status code. Conversation
+reads include each event's client request ID for optimistic-message deduplication.
+All existing authorization, read-only execution, proposal confirmation and
+account-module exclusion boundaries remain in force. No database migration or
+provider/model setting was changed. Schema constraints follow the
+[official OpenAI Structured Outputs documentation](https://developers.openai.com/api/docs/guides/structured-outputs).
+
+Verification: the isolated test database passed all **147** cases in
+`tests/test_agent.py`, `tests/test_agent_planner.py` and
+`tests/test_openai_provider.py` using `docker compose run --build --no-deps --rm
+-T test pytest -q` with those paths. The test fixture exercised migration
+head/base/head/check. Ruff lint/format for the agent and planner tests passed;
+`docker compose exec -T api alembic check` found no schema drift. Normal API,
+worker, PostgreSQL and Redis restarted healthy with existing data volumes.
+
+The user-approved live browser test sent one “Show my projects” turn to the
+configured OpenAI model. Four distinct Responses requests, one successful
+authenticated project-list GET and zero non-GET tools completed in **9.034 s**
+between the saved message and final guidance. The real project card appeared
+and the panel returned to ready with an empty composer. No photo transfer or
+project mutation was performed. This is a small genuine-model smoke test, not
+full model-accuracy evaluation. The full backend aggregate/native/worker suites
+were not rerun for this orchestration-only change.

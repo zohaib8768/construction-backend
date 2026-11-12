@@ -34,6 +34,8 @@ For async IFC work use job tools and report the real saved state. Never report s
 Ask/unsupported guidance is a short planning question/explanation, not a factual business answer. Finish guidance must be null.
 For finish select at most 12 unique fact_indexes from the LAST tool result; the server renders exact saved values and source hashes.
 Reuse already inspected schemas. After a completed action continue with the next requested step, never repeat completed writes. Respect the current project context. No setup form is required: users can describe their task immediately.
+Use only exact tool identifiers in the supplied tool enum, including their suffix. A group inspection is discovery, not a tool execution. Once a schema is available, use it rather than repeatedly inspecting it.
+Finish only after a successful relevant tool result exists. For greetings or capability questions use ask with a helpful short reply; do not claim there is saved evidence when no tool ran. Answer current_request, not an earlier request from the history.
 Use project_choices (authorized saved IDs/names) to resolve a project the user names, or ask which project they mean if missing or ambiguous. Never choose an arbitrary project, including when only one exists, unless it is named or page-selected.
 To bind a uniquely identified project use decision project, tool null, arguments_json containing only {"project_id":"saved UUID"}. The server authorizes it and invalidates old pending actions. Use only supplied project choices or IDs from completed project-list tools. For choices beyond this bounded list, page the projects list tool.
 Account sign-in, registration, passwords, sessions and organization/user administration are entirely outside your tool authority. Do not ask for passwords or provide account-operation instructions; direct the user to the normal account UI.
@@ -41,12 +43,37 @@ Account sign-in, registration, passwords, sessions and organization/user adminis
 
 
 async def plan(context):
+    # Constrain identifiers at generation time, rather than relying on a model
+    # to copy hash-suffixed names correctly from prose.
+    names = set(context.get("groups", []))
+    for item in context.get("history", []):
+        inspection = item.get("inspection", {})
+        if inspection.get("name"):
+            names.add(inspection["name"])
+        names.update(tool["name"] for tool in inspection.get("tools", []))
+    format_schema = AgentPlan.model_json_schema()
+    format_schema["properties"]["tool"] = {
+        "type": ["string", "null"],
+        "enum": [*sorted(names), None],
+    }
+    result = context.get("last_result")
+    if not result or result.get("status") != "completed":
+        format_schema["properties"]["decision"]["enum"].remove("finish")
+    facts = (result or {}).get("facts", [])
+    if facts:
+        format_schema["properties"]["fact_indexes"]["items"] = {
+            "type": "integer",
+            "enum": list(range(min(len(facts), 64))),
+        }
+    else:
+        format_schema["properties"]["fact_indexes"]["maxItems"] = 0
     return await get_provider().generate(
         AgentPlan,
         SYSTEM,
         context,
-        "project-agent/1.1.0",
+        "project-agent/1.2.0",
         {"tool_engine": "authenticated-api/1.0.0"},
+        format_schema=format_schema,
         context_limit=32768,
     )
 
@@ -321,6 +348,10 @@ async def turn(db, request, auth, conversation_id, payload):
                     continue
                 selected = []
                 if decision.decision == "finish":
+                    if not last_result or last_result.get("status") != "completed":
+                        raise HTTPException(
+                            422, "Agent cannot finish without a completed tool result"
+                        )
                     available_facts = (last_result or {}).get("facts", [])
                     indexes = decision.fact_indexes
                     if len(set(indexes)) != len(indexes) or any(
@@ -368,6 +399,7 @@ async def turn(db, request, auth, conversation_id, payload):
                         payload={
                             "message": "Step limit reached. Review the results, then continue the workflow.",
                             "guidance_only": True,
+                            "decision": "continue",
                         },
                     )
                 )
@@ -385,14 +417,23 @@ async def turn(db, request, auth, conversation_id, payload):
             row.lease_token, row.busy_until = None, None
         message = await db.get(AgentEvent, message_id)
         message.state = "failed"
-        # Fixed safe messages: provider exceptions may contain transport internals.
+        # Fixed safe messages: raw provider/validation exceptions may contain
+        # transport internals or private inputs.
+        feedback = "The agent could not complete this request. Saved results remain available. Retry the request or start a new chat."
+        if isinstance(exc, ProviderError):
+            feedback = exc.detail
+        elif isinstance(exc, (TimeoutError, asyncio.CancelledError)):
+            feedback = "The agent reached its time limit. Saved results remain available. Refresh status before retrying."
+        elif isinstance(exc, HTTPException):
+            if exc.status_code == 422:
+                feedback = "The agent selected an invalid tool or inputs. Saved results remain available; no unconfirmed action was run. Retry the request."
+            elif exc.status_code == 429:
+                feedback = "The AI is busy or its request limit was reached. Wait a minute, then retry the request."
+            elif exc.status_code == 503:
+                feedback = "The AI service is unavailable. Check the local services and provider configuration, then retry."
         message.payload = {
             **message.payload,
-            "message": (
-                exc.detail
-                if isinstance(exc, ProviderError)
-                else "Planning could not complete. Saved tool outcomes remain visible. Check configuration or provide narrower inputs and send a new message."
-            ),
+            "message": feedback,
         }
         record(
             db,
@@ -400,7 +441,7 @@ async def turn(db, request, auth, conversation_id, payload):
             "agent.turn_failed",
             message_id,
             row.project_id,
-            {"error_type": type(exc).__name__},
+            {"error_type": type(exc).__name__, "status_code": getattr(exc, "status_code", None)},
         )
         await db.commit()
         if isinstance(exc, HTTPException) and exc.status_code in (401, 403, 404, 409):

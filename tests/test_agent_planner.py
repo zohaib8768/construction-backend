@@ -375,3 +375,78 @@ async def test_catalog_denies_auth_urls_even_if_misassigned_to_an_allowed_module
     isolated_app = FastAPI()
     isolated_app.add_api_route("/api/v1/auth/password", misplaced_account_route, methods=["POST"])
     assert catalog(isolated_app) == {}
+
+
+async def test_finish_without_tool_evidence_is_not_reported_as_a_success(client, monkeypatch):
+    conversation, _ = await setup(client, False)
+    sequence(monkeypatch, [decision("finish")])
+    response = await send(client, conversation, "Show my projects")
+    assert response.status_code == 200
+    events = response.json()["events"]
+    assert any(event["kind"] == "message" and event["state"] == "failed" for event in events)
+    assert not any(
+        event.get("message") == "Exact saved tool evidence is shown below." for event in events
+    )
+    assert not response.json()["busy"]
+
+
+async def test_saved_progress_can_be_read_during_a_pending_turn(client, monkeypatch):
+    import asyncio
+
+    from app.agent import planner
+
+    conversation, _ = await setup(client, False)
+    started, release = asyncio.Event(), asyncio.Event()
+
+    async def waiting(context):
+        started.set()
+        await release.wait()
+        return AgentPlan.model_validate(decision("ask", guidance="Which project?")), trace()
+
+    monkeypatch.setattr(planner, "plan", waiting)
+    identifier = str(uuid4())
+    task = asyncio.create_task(send(client, conversation, identifier=identifier))
+    try:
+        await asyncio.wait_for(started.wait(), timeout=5)
+        progress = await client.get(f"/api/v1/agent/conversations/{conversation['id']}/")
+        assert progress.status_code == 200
+        assert progress.json()["busy"]
+        message = next(event for event in progress.json()["events"] if event["kind"] == "message")
+        assert message["state"] == "working"
+        assert message["client_request_id"] == identifier
+    finally:
+        release.set()
+        response = await task
+    assert response.status_code == 200
+    assert not response.json()["busy"]
+    assert response.json()["events"][-1]["message"] == "Which project?"
+
+
+async def test_planning_schema_uses_only_discovered_tool_identifiers(monkeypatch):
+    from app.agent import planner
+
+    captured = {}
+
+    class Provider:
+        async def generate(self, *args, **kwargs):
+            captured.update(kwargs)
+            return AgentPlan.model_validate(decision("ask", guidance="What do you need?")), trace()
+
+    monkeypatch.setattr(planner, "get_provider", Provider)
+    context = {
+        "groups": ["projects"],
+        "history": [
+            {"inspection": {"group": "projects", "tools": [{"name": "list_projects_exact"}]}}
+        ],
+        "last_result": None,
+    }
+    await planner.plan(context)
+    schema = captured["format_schema"]["properties"]
+    assert schema["tool"]["enum"] == ["list_projects_exact", "projects", None]
+    assert "finish" not in schema["decision"]["enum"]
+    assert schema["fact_indexes"]["maxItems"] == 0
+    context["last_result"] = {"status": "completed", "facts": [{"index": 0}]}
+    await planner.plan(context)
+    schema = captured["format_schema"]["properties"]
+    assert "finish" in schema["decision"]["enum"]
+    assert schema["fact_indexes"]["items"]["enum"] == [0]

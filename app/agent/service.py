@@ -167,6 +167,7 @@ async def read(db, identity, conversation_id):
         events=[
             {
                 "id": str(e.id),
+                "client_request_id": str(e.client_request_id) if e.client_request_id else None,
                 "created_at": e.created_at.isoformat(),
                 "kind": e.kind,
                 "state": e.state,
