@@ -34,3 +34,11 @@ Describe the behavior changed and the exact commands executed, including failure
 skips and checks left pending. Record scoped verification in the
 [repository ledger](docs/33_REPOSITORY_LAYOUT.md) or the relevant feature document;
 earlier phase results do not establish a fresh pass for a new change.
+
+
+## Pull request descriptions
+
+Use the [pull request template](.github/pull_request_template.md) to describe the
+problem, resulting behavior, exact verification and compatibility notes. Replace
+the guidance with evidence for the current change; list unexecuted checks rather
+than implying they passed. Keep validation proportional to the files changed.
