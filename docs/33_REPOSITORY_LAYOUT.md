@@ -175,3 +175,21 @@ checks and Git whitespace checks passed. Application tests, builds, browser
 workflows and hosted template rendering were not run for this documentation-only
 change. No servers, Docker services, installs, seed/reset actions or provider calls
 were needed.
+
+## Editor defaults — 2026-11-18
+
+Added a repository-local `.editorconfig` and contributor guidance. Scoped source
+and documentation patterns use UTF-8, LF endings, final newlines and consistent
+indentation. Markdown retains intentional trailing-space breaks. Python and shell
+indentation use four spaces; existing Makefiles retain tab recipes. IFC and
+binary fixture formats do not match the rules. No existing source or fixture was
+reformatted, and lint/format tools remain authoritative.
+
+Verification: the already installed Prettier resolved LF and indentation for
+6 representative source/document paths, and five IFC/image/PDF/icon paths had
+no matching editor configuration. Strict config parsing/property assertions,
+contributor links, agreement with Git's LF policy and Git whitespace checks
+passed. This validates configuration resolution, not editor UI behavior.
+Application tests, builds, browser workflows and hosted CI were not run for this
+editor-configuration/docs change. No services, dependency installs or provider
+calls were needed.

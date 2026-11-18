@@ -42,3 +42,11 @@ Use the [pull request template](.github/pull_request_template.md) to describe th
 problem, resulting behavior, exact verification and compatibility notes. Replace
 the guidance with evidence for the current change; list unexecuted checks rather
 than implying they passed. Keep validation proportional to the files changed.
+
+## Editor settings
+
+This checkout's [.editorconfig](.editorconfig) sets UTF-8, LF endings and consistent
+indentation for source and documentation in supporting editors. Markdown keeps
+intentional trailing-space line breaks. The rules exclude IFC and binary fixture
+formats and do not replace the existing lint/format commands. No bulk reformat is
+required when enabling these settings; keep existing fixture bytes intact.
