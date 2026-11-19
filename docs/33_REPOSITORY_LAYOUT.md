@@ -193,3 +193,18 @@ passed. This validates configuration resolution, not editor UI behavior.
 Application tests, builds, browser workflows and hosted CI were not run for this
 editor-configuration/docs change. No services, dependency installs or provider
 calls were needed.
+
+## Bug report guidance — 2026-11-19
+
+Added `.github/ISSUE_TEMPLATE/bug_report.md` with repository-specific environment
+and diagnostic prompts, and linked it from `CONTRIBUTING.md`. Reports ask for a
+minimal reproduction, expected/actual behavior, versions and checks actually
+tried, distinguishing demonstration wiring from genuine model evidence. Existing
+troubleshooting docs are referenced; no runtime or CI behavior changes.
+
+Verification: YAML front matter parsed with duplicate-key rejection using the
+existing local PyYAML installation. Metadata fields, Markdown sections/comments,
+relative links, diagnostic-document paths, documentation-only change scope and
+Git whitespace checks passed. Application tests, builds, browser workflows and
+hosted GitHub template rendering were not run for this docs-only change. No
+servers, installs, seed/reset operations or provider calls were needed.

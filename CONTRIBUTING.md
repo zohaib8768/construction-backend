@@ -50,3 +50,10 @@ indentation for source and documentation in supporting editors. Markdown keeps
 intentional trailing-space line breaks. The rules exclude IFC and binary fixture
 formats and do not replace the existing lint/format commands. No bulk reformat is
 required when enabling these settings; keep existing fixture bytes intact.
+
+## Reporting bugs
+
+Use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) for reproducible
+problems. Include expected and actual behavior, the relevant commit/version,
+minimal reproduction steps and redacted diagnostics. Note which checks were
+actually tried and distinguish demonstration fixtures from genuine model output.
