@@ -57,3 +57,13 @@ Use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) for reproduc
 problems. Include expected and actual behavior, the relevant commit/version,
 minimal reproduction steps and redacted diagnostics. Note which checks were
 actually tried and distinguish demonstration fixtures from genuine model output.
+
+## Inspect recent logs
+
+The [log helper](scripts/logs.sh) prints the latest 100 lines per container with
+timestamps and no color. With no service arguments it shows this Compose
+project's services.
+Pass service names to narrow the output, for example `./scripts/logs.sh api`.
+The helper resolves its own checkout, accepts service names only and never follows
+logs or starts containers. Docker must already be available; the helper does not
+redact log contents, so review excerpts before attaching them to bug reports.

@@ -208,3 +208,22 @@ relative links, diagnostic-document paths, documentation-only change scope and
 Git whitespace checks passed. Application tests, builds, browser workflows and
 hosted GitHub template rendering were not run for this docs-only change. No
 servers, installs, seed/reset operations or provider calls were needed.
+
+## Bounded log inspection — 2026-11-23
+
+Added executable `scripts/logs.sh` and contributor usage guidance. The helper
+resolves its own checkout and prints the last 100 lines per container, with
+timestamps and no color. Optional arguments select services; frontend defaults
+to `web`, while backend defaults to this Compose project's services. Empty or
+option-like arguments are rejected so callers cannot enable follow mode or
+replace the line limit. Docker exit status is preserved. The helper does not
+start services or redact output.
+
+Verification: shell syntax and seven disposable Docker-stub execution cases
+passed, covering defaults, explicit services, three invalid arguments, failure
+exit propagation and standalone relocation to a path containing spaces. Temporary
+paths were resolved canonically for macOS aliases. Contributor links, intended
+file scope and Git whitespace checks passed. The installed Compose CLI's logs
+help confirmed the flags. Actual service-log retrieval, application tests,
+builds, browser workflows and hosted CI were not run for this tooling change.
+No servers, installs, seed/reset operations or provider calls were needed.
