@@ -60,6 +60,9 @@ actually tried and distinguish demonstration fixtures from genuine model output.
 
 ## Inspect recent logs
 
+Run `./scripts/logs.sh --help` (or `-h`) to see usage and defaults without
+Docker. Help flags must be used alone; normal arguments are service names.
+
 The [log helper](scripts/logs.sh) prints the latest 100 lines per container with
 timestamps and no color. With no service arguments it shows this Compose
 project's services.

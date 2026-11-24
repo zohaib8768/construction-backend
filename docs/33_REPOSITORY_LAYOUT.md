@@ -227,3 +227,20 @@ file scope and Git whitespace checks passed. The installed Compose CLI's logs
 help confirmed the flags. Actual service-log retrieval, application tests,
 builds, browser workflows and hosted CI were not run for this tooling change.
 No servers, installs, seed/reset operations or provider calls were needed.
+
+## Log helper usage — 2026-11-24
+
+Added standalone `-h`/`--help` to `scripts/logs.sh` and documented it in the
+contributor guide. Help describes service selection, repository defaults and the
+100-line limit, exits successfully without Docker and runs before directory
+resolution. Mixed help/service arguments remain usage errors. Normal bounded
+logging and Docker error propagation remain intact.
+
+Verification: shell syntax and 12 execution cases passed, including both help
+flags with an empty PATH, six invalid/mixed argument cases, default and explicit
+service selection, Docker failure propagation and standalone relocation to a
+path containing spaces. Docker calls used a disposable stub. Contributor links,
+intended file scope and Git whitespace checks passed. Temporary fixtures were
+removed. Actual service-log retrieval, application tests, builds, browser
+workflows and hosted CI were not run for this helper change. No servers,
+installs, seed/reset operations or provider calls were needed.
