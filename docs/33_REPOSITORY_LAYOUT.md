@@ -244,3 +244,14 @@ intended file scope and Git whitespace checks passed. Temporary fixtures were
 removed. Actual service-log retrieval, application tests, builds, browser
 workflows and hosted CI were not run for this helper change. No servers,
 installs, seed/reset operations or provider calls were needed.
+
+## Log excerpt size — 2026-11-25
+
+`scripts/logs.sh --tail N` accepts 1 to 1000 lines per container before any
+service names. Omitting the option still returns the latest 100 lines.
+The contributor guide shows how to request a short excerpt.
+
+Shell syntax, Git whitespace and 18 local execution cases passed. The cases
+covered help, default and explicit services, the line limits, rejection of
+invalid inputs and Docker exit status propagation. The checks used a temporary
+Docker stub. Live log retrieval and application suites were outside this check.

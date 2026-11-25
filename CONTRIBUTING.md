@@ -60,13 +60,13 @@ actually tried and distinguish demonstration fixtures from genuine model output.
 
 ## Inspect recent logs
 
-Run `./scripts/logs.sh --help` (or `-h`) to see usage and defaults without
-Docker. Help flags must be used alone; normal arguments are service names.
+Run `./scripts/logs.sh --help` to see usage without Docker. The helper prints
+the latest 100 lines per container with timestamps and no color. By default it
+shows this Compose project's services.
 
-The [log helper](scripts/logs.sh) prints the latest 100 lines per container with
-timestamps and no color. With no service arguments it shows this Compose
-project's services.
-Pass service names to narrow the output, for example `./scripts/logs.sh api`.
-The helper resolves its own checkout, accepts service names only and never follows
-logs or starts containers. Docker must already be available; the helper does not
-redact log contents, so review excerpts before attaching them to bug reports.
+To see the last 20 lines for `api`, run `./scripts/logs.sh --tail 20 api`.
+Put `--tail N` before any service names. It accepts whole numbers from 1 to 1000.
+
+The helper resolves its own checkout and reads logs once. Docker must already
+be available. Review excerpts for sensitive information before attaching them
+to bug reports.
