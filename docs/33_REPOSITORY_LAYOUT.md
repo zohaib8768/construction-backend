@@ -255,3 +255,12 @@ Shell syntax, Git whitespace and 18 local execution cases passed. The cases
 covered help, default and explicit services, the line limits, rejection of
 invalid inputs and Docker exit status propagation. The checks used a temporary
 Docker stub. Live log retrieval and application suites were outside this check.
+
+## Compose configuration preflight — 2026-11-26
+
+Added `scripts/check-compose.sh` to validate local Compose inputs across all
+profiles, with usage in the contributor guide. The installed Compose CLI passed
+from outside the checkout with an unavailable Docker socket. A malformed
+temporary Compose file returned a validation error. Shell syntax, argument
+rejection, contributor links and Git whitespace checks passed. This check covers
+configuration parsing. Application tests and container startup were outside this check.

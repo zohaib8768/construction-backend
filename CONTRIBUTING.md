@@ -10,7 +10,7 @@ backend builds and checks use files owned by this repository.
 | --- | --- | --- |
 | Documentation or Git configuration | `git diff --check` and verify relative links | None |
 | Backend behavior, migrations, workers or native IFC handling | `./scripts/check.sh` | Docker; starts the backend and runs isolated test-database checks |
-| Compose configuration | `docker compose config --quiet`, followed by the backend gate for runtime changes | Valid local configuration; configuration parsing starts no services |
+| Compose configuration | `./scripts/check-compose.sh`, followed by the backend gate for runtime changes | Docker Compose CLI and valid local configuration |
 | API contract | Update `contracts/openapi.json` and run the backend gate | Docker; coordinate the frontend contract separately |
 
 The backend gate includes lint/format, migrations/drift, PostgreSQL/Redis,
@@ -70,3 +70,11 @@ Put `--tail N` before any service names. It accepts whole numbers from 1 to 1000
 The helper resolves its own checkout and reads logs once. Docker must already
 be available. Review excerpts for sensitive information before attaching them
 to bug reports.
+
+## Validate Compose configuration
+
+Run `./scripts/check-compose.sh` to validate this checkout's Compose configuration
+with all profiles enabled. It uses your local Compose settings, returns the
+validation result and keeps the rendered configuration out of the terminal.
+The check runs without starting containers. For runtime changes, also use the
+applicable build or application checks above.
