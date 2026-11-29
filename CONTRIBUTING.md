@@ -78,3 +78,11 @@ with all profiles enabled. It uses your local Compose settings, returns the
 validation result and keeps the rendered configuration out of the terminal.
 The check runs without starting containers. For runtime changes, also use the
 applicable build or application checks above.
+
+## Container log rotation
+
+Compose configures Docker to rotate each container's JSON logs at 10 MB per
+file and keep up to three files. The settings apply when a container is created.
+If you need logs from an existing container, save the relevant excerpts before
+recreating it. Use the log helper above to inspect retained output.
+[Docker JSON log settings](https://docs.docker.com/engine/logging/drivers/json-file/)

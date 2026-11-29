@@ -1,5 +1,13 @@
 name: construction-ai
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
 x-api: &api
+  logging: *default-logging
   build: .
   env_file: .env
   volumes:
@@ -10,6 +18,7 @@ x-api: &api
 
 services:
   ollama:
+    logging: *default-logging
     profiles: [ai]
     image: ollama/ollama:0.40.4@sha256:926d40fd6eeeebd346b5c358a63de2a10ec995371cd93dd22f1843200694b1a6
     volumes: [ollama_data:/root/.ollama]
@@ -32,6 +41,7 @@ services:
       timeout: 5s
       retries: 20
   ai-pull:
+    logging: *default-logging
     profiles: [ai-setup]
     image: ollama/ollama:0.40.4@sha256:926d40fd6eeeebd346b5c358a63de2a10ec995371cd93dd22f1843200694b1a6
     volumes: [ollama_data:/root/.ollama]
@@ -42,6 +52,7 @@ services:
     init: true
     security_opt: [no-new-privileges:true]
   postgres:
+    logging: *default-logging
     image: postgres:17.6-bookworm
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -55,6 +66,7 @@ services:
       timeout: 5s
       retries: 20
   redis:
+    logging: *default-logging
     image: redis:7.4.6-bookworm
     command: [redis-server, --appendonly, 'yes']
     volumes: [redis_data:/data]

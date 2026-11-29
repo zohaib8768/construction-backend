@@ -264,3 +264,14 @@ from outside the checkout with an unavailable Docker socket. A malformed
 temporary Compose file returned a validation error. Shell syntax, argument
 rejection, contributor links and Git whitespace checks passed. This check covers
 configuration parsing. Application tests and container startup were outside this check.
+
+## Compose log rotation — 2026-11-29
+
+Set Docker's `json-file` log rotation to 10 MB per file and up to three files
+per container. The contributor guide explains when the new settings take effect.
+
+The Compose CLI validated all profiles without a Docker daemon. Comparison with
+HEAD confirmed the expected logging options on every service and found no other
+resolved configuration differences. Git whitespace checks passed.
+The existing offline Compose release gate also passed.
+Runtime log rotation remains unverified.
