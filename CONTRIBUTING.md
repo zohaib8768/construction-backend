@@ -79,6 +79,9 @@ validation result and keeps the rendered configuration out of the terminal.
 The check runs without starting containers. For runtime changes, also use the
 applicable build or application checks above.
 
+Run `./scripts/check-compose.sh --services` to list service names from all profiles.
+Use those names to select output with `./scripts/logs.sh`.
+
 ## Container log rotation
 
 Compose configures Docker to rotate each container's JSON logs at 10 MB per

@@ -275,3 +275,13 @@ HEAD confirmed the expected logging options on every service and found no other
 resolved configuration differences. Git whitespace checks passed.
 The existing offline Compose release gate also passed.
 Runtime log rotation remains unverified.
+
+## Compose service listing — 2026-12-01
+
+Added `./scripts/check-compose.sh --services` to list service names from all
+profiles for use with the log helper. Calling the script without arguments
+still validates quietly.
+
+Both modes passed with the Compose CLI from another directory and an unavailable
+Docker socket. The checks verified the expected service names, argument handling
+and failure on malformed YAML. Shell syntax and Git whitespace checks passed.
