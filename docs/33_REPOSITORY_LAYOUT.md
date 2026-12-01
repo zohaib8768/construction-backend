@@ -285,3 +285,12 @@ still validates quietly.
 Both modes passed with the Compose CLI from another directory and an unavailable
 Docker socket. The checks verified the expected service names, argument handling
 and failure on malformed YAML. Shell syntax and Git whitespace checks passed.
+
+## Compose diagnostics in bug reports — 2026-12-01
+
+The bug report template now points reporters to the Compose config check and a
+short log excerpt for the relevant service. Verified the documented service
+name using the Compose CLI, ran configuration validation with an unavailable
+Docker socket, and checked the log helper's usage output. Template content
+outside the new section and Git whitespace checks passed. Log retrieval
+requires an existing container and was outside this documentation check.
