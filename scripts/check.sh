@@ -2,6 +2,7 @@
 set -eu
 cd "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 export COMPOSE_PARALLEL_LIMIT="${COMPOSE_PARALLEL_LIMIT:-1}"
+./scripts/check-compose.sh
 docker compose up --build -d --wait
 docker compose --profile ai --profile ai-setup --profile test config --format json | docker compose run --no-deps --rm -T -v "$PWD/scripts:/checks:ro" api python /checks/check-release.py compose
 docker compose run --no-deps --rm -T -v "$PWD/scripts:/checks:ro" -v "$PWD/contracts:/contracts:ro" api python /checks/check-release.py runtime

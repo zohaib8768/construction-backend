@@ -294,3 +294,7 @@ name using the Compose CLI, ran configuration validation with an unavailable
 Docker socket, and checked the log helper's usage output. Template content
 outside the new section and Git whitespace checks passed. Log retrieval
 requires an existing container and was outside this documentation check.
+
+## Compose validation before builds — 2026-12-03
+
+The backend release command runs the all-profile Compose check before starting services. Verified in an isolated checkout with an unavailable Docker socket. The Compose CLI accepted valid configuration and rejected malformed YAML before the build path. Shell syntax and the check command’s preflight order were checked. The Docker builds and runtime suites were outside this local check.
