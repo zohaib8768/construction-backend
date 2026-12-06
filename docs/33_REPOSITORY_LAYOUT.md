@@ -298,3 +298,7 @@ requires an existing container and was outside this documentation check.
 ## Compose validation before builds — 2026-12-03
 
 The backend release command runs the all-profile Compose check before starting services. Verified in an isolated checkout with an unavailable Docker socket. The Compose CLI accepted valid configuration and rejected malformed YAML before the build path. Shell syntax and the check command’s preflight order were checked. The Docker builds and runtime suites were outside this local check.
+
+## Local container status — 2026-12-07
+
+Run `./scripts/status.sh` to list running and stopped containers across all Compose profiles. Shell syntax, help and invalid arguments, checkout resolution, Compose arguments, and error propagation passed with a Docker stub. The real CLI reported the expected error with an unavailable Docker socket. Listing live containers requires a running Docker engine.

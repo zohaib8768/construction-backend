@@ -40,6 +40,9 @@ If `.env` already exists, retain it; the existing private backend environment wa
 
 For the full UI, next open the separate frontend repository, configure its own environment from its template (`API_INTERNAL_URL=http://api:8000`, default web port 3000), and run `docker compose up --build -d --wait` there. Backend Compose creates the shared `construction-ai-local` network; frontend Compose joins it as an external network and reaches API by DNS name `api`. The frontend has no cross-project `depends_on`: start the backend first. Then open http://localhost:3000, choose **Create a new workspace**, register your organization and create a project. No backend secrets, database or media mounts belong in the frontend repository.
 
+Run `./scripts/status.sh` to see running and stopped containers for this Compose project,
+including services from optional profiles.
+
 Backend Compose retains project name `construction-ai`, preserving the existing PostgreSQL, media, Redis and optional Ollama named-volume identities. `docker compose down` preserves them; `docker compose down -v` deletes them. See [local operations](docs/14_P00_OPERATIONS.md) for configuration, test commands, backups and migration rollback.
 
 ## Case study and onboarding
