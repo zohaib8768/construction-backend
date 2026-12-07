@@ -42,6 +42,7 @@ For the full UI, next open the separate frontend repository, configure its own e
 
 Run `./scripts/status.sh` to see running and stopped containers for this Compose project,
 including services from optional profiles.
+Use `./scripts/status.sh --running` to show only running containers.
 
 Backend Compose retains project name `construction-ai`, preserving the existing PostgreSQL, media, Redis and optional Ollama named-volume identities. `docker compose down` preserves them; `docker compose down -v` deletes them. See [local operations](docs/14_P00_OPERATIONS.md) for configuration, test commands, backups and migration rollback.
 

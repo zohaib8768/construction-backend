@@ -2,12 +2,14 @@
 set -eu
 
 usage() {
-    printf 'Usage: %s [--help]\n' "$0"
+    printf 'Usage: %s [--running | --help]\n' "$0"
     printf '%s\n' 'List this Compose project’s running and stopped containers across all profiles.'
+    printf '%s\n' 'Use --running to show only running containers.'
 }
 
-case "$#:$*" in
-    0:) ;;
+case "$#:${1-}" in
+    0:) set -- --all ;;
+    1:--running) set -- --status running ;;
     1:-h|1:--help)
         usage
         exit 0
@@ -20,4 +22,4 @@ esac
 
 # Resolve Compose inputs from this checkout even when called elsewhere.
 cd "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-exec docker compose --profile '*' ps --all
+exec docker compose --profile '*' ps "$@"
