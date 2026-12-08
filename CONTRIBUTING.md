@@ -65,7 +65,10 @@ the latest 100 lines per container with timestamps and no color. By default it
 shows this Compose project's services.
 
 To see the last 20 lines for `api`, run `./scripts/logs.sh --tail 20 api`.
-Put `--tail N` before any service names. It accepts whole numbers from 1 to 1000.
+For a recent incident, run `./scripts/logs.sh --since 15m --tail 20 api`.
+The excerpt is limited to 20 lines per container from the last 15 minutes.
+You can also pass an RFC 3339 timestamp such as `2026-12-08T09:30:00Z`.
+Place both options before service names. `--tail` accepts 1 to 1000 lines.
 
 The helper resolves its own checkout and reads logs once. Docker must already
 be available. Review excerpts for sensitive information before attaching them
