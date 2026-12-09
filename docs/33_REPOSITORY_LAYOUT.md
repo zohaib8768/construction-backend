@@ -308,3 +308,7 @@ The `--running` option filters the listing by Docker’s running state. Verified
 ## Time-filtered log excerpts — 2026-12-08
 
 The log helper accepts `--since` with a duration or a timestamp and keeps the existing per-container line limit. Shell syntax and Git whitespace checks passed. A Docker stub verified default and filtered arguments, both option orders, rejected arguments, and exit status propagation. The Compose CLI reached an intentionally unavailable Docker socket with both filters selected. Live log retrieval was outside this check.
+
+## Offline Compose helper checks — 2026-12-09
+
+The CI workflow runs `./scripts/check-compose-helpers.sh` before its build steps. The check uses a Docker stub to verify Compose command arguments, checkout resolution, help, and rejection of invalid options. Ran the check locally from outside the checkout with an unavailable Docker socket. Deliberate changes to service listing, status filtering, and log filtering in temporary copies each caused the check to fail. Also verified CI step order, workflow YAML and shell syntax, and Git whitespace. Full builds and runtime tests were outside this local check.

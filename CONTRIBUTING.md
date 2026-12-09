@@ -76,6 +76,10 @@ to bug reports.
 
 ## Validate Compose configuration
 
+Run `./scripts/check-compose-helpers.sh` to check the arguments passed to
+Compose by the config, status, and log helpers. It uses a Docker stub and runs
+without Docker installed. CI runs it before the build steps.
+
 Run `./scripts/check-compose.sh` to validate this checkout's Compose configuration
 with all profiles enabled. It uses your local Compose settings, returns the
 validation result and keeps the rendered configuration out of the terminal.
