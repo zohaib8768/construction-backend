@@ -53,6 +53,11 @@ expect_call "$(printf '%s\n' "$profile_command" config --quiet)" check-compose.s
 expect_call "$(printf '%s\n' "$profile_command" config --services)" check-compose.sh --services
 expect_call "$(printf '%s\n' "$profile_command" ps --all)" status.sh
 expect_call "$(printf '%s\n' "$profile_command" ps --status running)" status.sh --running
+expect_call "$(printf '%s\n' "$profile_command" ps --all --services)" status.sh --services
+expect_call "$(printf '%s\n' "$profile_command" ps --status running --services)" \
+    status.sh --running --services
+expect_call "$(printf '%s\n' "$profile_command" ps --status running --services)" \
+    status.sh --services --running
 expect_call "$(printf '%s\n' "$logs_command" --tail=100)" logs.sh
 expect_call "$(printf '%s\n' "$logs_command" --tail=20 --since=15m api)" \
     logs.sh --since 15m --tail 20 api
@@ -60,6 +65,8 @@ expect_local 0 status.sh --help
 expect_local 0 logs.sh --help
 expect_local 2 check-compose.sh --unknown
 expect_local 2 status.sh --running --all
+expect_local 2 status.sh --services --services
+expect_local 2 status.sh --services --help
 expect_local 2 logs.sh --since --follow
 
 printf '%s\n' 'Compose helper checks passed.'
