@@ -1,11 +1,12 @@
 #!/bin/sh
 set -eu
 usage() {
-    printf 'Usage: %s [--tail N] [--since TIME] [service ...]\n' "$0"
+    printf 'Usage: %s [--tail N] [--since TIME] [--until TIME] [service ...]\n' "$0"
     printf '%s\n' \
         'Show recent log lines per container with timestamps and no color.' \
         'Use --tail N before service names for 1 to 1000 lines. Default: 100.' \
         'Use --since TIME for a timestamp or a recent duration such as 15m.' \
+        'Use --until TIME to show logs before that time.' \
         'Default: all services in this Compose project.' \
         'Use -h or --help alone to show this help without Docker.'
 }
@@ -16,6 +17,7 @@ usage_error() {
 
 line_count=
 since=
+until=
 case "$#:${1-}" in
     1:-h|1:--help)
         usage
@@ -34,12 +36,18 @@ while [ "$#" -gt 0 ]; do
             [ "$line_count" -le 1000 ] || usage_error
             shift 2
             ;;
-        --since)
-            [ -z "$since" ] || usage_error
-            since="${2-}"
-            case "$since" in
+        --since|--until)
+            cutoff="${2-}"
+            case "$cutoff" in
                 ""|-*) usage_error ;;
             esac
+            if [ "$1" = "--since" ]; then
+                [ -z "$since" ] || usage_error
+                since=$cutoff
+            else
+                [ -z "$until" ] || usage_error
+                until=$cutoff
+            fi
             shift 2
             ;;
         *) break ;;
@@ -55,6 +63,9 @@ for service do
 done
 # Resolve this checkout even when invoked from another working directory.
 cd "$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+if [ -n "$until" ]; then
+    set -- "--until=$until" "$@"
+fi
 if [ -n "$since" ]; then
     set -- "--since=$since" "$@"
 fi
