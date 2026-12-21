@@ -59,6 +59,10 @@ expect_call "$(printf '%s\n' "$profile_command" ps --status running --services)"
     status.sh --running --services
 expect_call "$(printf '%s\n' "$profile_command" ps --status running --services)" \
     status.sh --services --running
+expect_call "$(printf '%s\n' "$profile_command" ps --all api)" \
+    status.sh api
+expect_call "$(printf '%s\n' "$profile_command" ps --status running --services api postgres)" \
+    status.sh --running --services api postgres
 expect_call "$(printf '%s\n' "$logs_command" --tail=100)" logs.sh
 expect_call "$(printf '%s\n' "$logs_command" --tail=20 --since=15m api)" \
     logs.sh --since 15m --tail 20 api
@@ -74,6 +78,8 @@ expect_local 2 check-compose.sh --profiles --services
 expect_local 2 status.sh --running --all
 expect_local 2 status.sh --services --services
 expect_local 2 status.sh --services --help
+expect_local 2 status.sh api --running
+expect_local 2 status.sh ""
 expect_local 2 logs.sh --since --follow
 expect_local 2 logs.sh --until
 expect_local 2 logs.sh --until 5m --until 3m
