@@ -7,7 +7,7 @@ usage() {
         'Use --tail N before service names for 1 to 1000 lines. Default: 100.' \
         'Use --since TIME for a timestamp or a recent duration such as 15m.' \
         'Use --until TIME to show logs before that time.' \
-        'Default: all services in this Compose project.' \
+        'By default, include services from all Compose profiles.' \
         'Use -h or --help alone to show this help without Docker.'
 }
 usage_error() {
@@ -69,4 +69,4 @@ fi
 if [ -n "$since" ]; then
     set -- "--since=$since" "$@"
 fi
-exec docker compose logs --no-color --timestamps "--tail=${line_count:-100}" "$@"
+exec docker compose --profile '*' logs --no-color --timestamps "--tail=${line_count:-100}" "$@"

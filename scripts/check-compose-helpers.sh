@@ -47,7 +47,7 @@ expect_local() {
 }
 
 profile_command=$(printf '%s\n' compose --profile '*')
-logs_command=$(printf '%s\n' compose logs --no-color --timestamps)
+logs_command=$(printf '%s\n' "$profile_command" logs --no-color --timestamps)
 
 expect_call "$(printf '%s\n' "$profile_command" config --quiet)" check-compose.sh
 expect_call "$(printf '%s\n' "$profile_command" config --services)" check-compose.sh --services
