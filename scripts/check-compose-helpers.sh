@@ -52,6 +52,7 @@ logs_command=$(printf '%s\n' "$profile_command" logs --no-color --timestamps)
 expect_call "$(printf '%s\n' "$profile_command" config --quiet)" check-compose.sh
 expect_call "$(printf '%s\n' "$profile_command" config --services)" check-compose.sh --services
 expect_call "$(printf '%s\n' "$profile_command" config --profiles)" check-compose.sh --profiles
+expect_call "$(printf '%s\n' "$profile_command" config --images)" check-compose.sh --images
 expect_call "$(printf '%s\n' "$profile_command" ps --all)" status.sh
 expect_call "$(printf '%s\n' "$profile_command" ps --status running)" status.sh --running
 expect_call "$(printf '%s\n' "$profile_command" ps --all --services)" status.sh --services
@@ -75,6 +76,7 @@ expect_local 0 logs.sh --help
 expect_local 0 check-compose.sh --help
 expect_local 2 check-compose.sh --unknown
 expect_local 2 check-compose.sh --profiles --services
+expect_local 2 check-compose.sh --images --services
 expect_local 2 status.sh --running --all
 expect_local 2 status.sh --services --services
 expect_local 2 status.sh --services --help
