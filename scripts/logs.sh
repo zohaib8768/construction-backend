@@ -1,9 +1,10 @@
 #!/bin/sh
 set -eu
 usage() {
-    printf 'Usage: %s [--tail N] [--since TIME] [--until TIME] [service ...]\n' "$0"
+    printf 'Usage: %s [--follow] [--tail N] [--since TIME] [--until TIME] [service ...]\n' "$0"
     printf '%s\n' \
         'Show recent log lines per container with timestamps and no color.' \
+        'Use --follow before service names to stream new log lines.' \
         'Use --tail N before service names for 1 to 1000 lines. Default: 100.' \
         'Use --since TIME for a timestamp or a recent duration such as 15m.' \
         'Use --until TIME to show logs before that time.' \
@@ -15,6 +16,7 @@ usage_error() {
     exit 2
 }
 
+follow=
 line_count=
 since=
 until=
@@ -27,6 +29,11 @@ esac
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
+        --follow)
+            [ -z "$follow" ] || usage_error
+            follow=1
+            shift
+            ;;
         --tail)
             [ -z "$line_count" ] || usage_error
             line_count="${2-}"
@@ -68,5 +75,8 @@ if [ -n "$until" ]; then
 fi
 if [ -n "$since" ]; then
     set -- "--since=$since" "$@"
+fi
+if [ -n "$follow" ]; then
+    set -- --follow "$@"
 fi
 exec docker compose --profile '*' logs --no-color --timestamps "--tail=${line_count:-100}" "$@"
