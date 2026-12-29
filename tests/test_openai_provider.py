@@ -424,6 +424,9 @@ async def test_answer_cannot_invent_prose_numbers_references_or_tools(enabled_op
         "tools",
         "reasoning-only",
         "multiple-texts",
+        "multiple-final-messages",
+        "commentary-after-final",
+        "refusal-before-final",
         "wrong-role",
         "message-incomplete",
         "annotations",
@@ -461,6 +464,19 @@ async def test_response_envelope_refusal_tool_and_provenance_usage_errors_fail_c
             payload["output"] = [dict(type="reasoning", id="rs_synthetic", summary=[])]
         case "multiple-texts":
             message["content"] *= 2
+        case "multiple-final-messages":
+            payload["output"].append(dict(message, phase="final_answer"))
+        case "commentary-after-final":
+            payload["output"].append(dict(message, phase="commentary"))
+        case "refusal-before-final":
+            payload["output"].insert(
+                0,
+                dict(
+                    message,
+                    phase="commentary",
+                    content=[dict(type="refusal", refusal="private upstream refusal")],
+                ),
+            )
         case "wrong-role":
             message["role"] = "user"
         case "message-incomplete":
@@ -703,6 +719,33 @@ async def test_invalid_cache_write_usage_is_rejected(enabled_openai, cache_write
         ).plan_answer("Read saved evidence.", evidence())
 
 
+@pytest.mark.parametrize(
+    "breakdown",
+    [
+        [],
+        {"ttl_30m_tokens": 1},
+        {"ttl_12h_tokens": 0, "ttl_30m_tokens": 1, "unrecognized": 0},
+        {"ttl_12h_tokens": 0, "ttl_30m_tokens": True},
+        {"ttl_12h_tokens": 0, "ttl_30m_tokens": -1},
+        {"ttl_12h_tokens": 0, "ttl_30m_tokens": 6},
+    ],
+)
+async def test_invalid_cache_write_breakdown_is_rejected(enabled_openai, breakdown):
+    from app.assistant.provider import OpenAIProvider, ProviderError
+
+    payload = response_payload()
+    payload["usage"]["input_tokens_details"] = {
+        "cached_tokens": 0,
+        "cache_write_tokens": 5,
+        "cache_write_tokens_details": breakdown,
+    }
+    with pytest.raises(ProviderError) as failure:
+        await OpenAIProvider(
+            transport=mock_transport(lambda _: httpx.Response(200, json=payload))
+        ).plan_answer("Read saved evidence.", evidence())
+    assert failure.value.code == "provider_usage"
+
+
 @pytest.mark.parametrize("phase", [None, "final_answer"])
 async def test_documented_final_message_phase_is_accepted(enabled_openai, phase):
     from app.assistant.provider import OpenAIProvider
@@ -717,12 +760,31 @@ async def test_documented_final_message_phase_is_accepted(enabled_openai, phase)
 
 
 @pytest.mark.parametrize("phase", ["commentary", "unknown", False, 1, [], {}])
-async def test_nonfinal_or_invalid_message_phase_is_never_published(enabled_openai, phase):
+async def test_nonfinal_or_invalid_message_phase_is_never_published(enabled_openai, phase, caplog):
     from app.assistant.provider import OpenAIProvider, ProviderError
 
     payload = response_payload()
     payload["output"][0]["phase"] = phase
+    payload["output"][0]["content"][0]["text"] = "private provider message"
     with pytest.raises(ProviderError):
         await OpenAIProvider(
             transport=mock_transport(lambda _: httpx.Response(200, json=payload))
         ).plan_answer("Read saved evidence.", evidence())
+    reason = "missing_final_message" if phase == "commentary" else "message_phase"
+    assert f"openai_structured_output_rejected reason={reason}" in caplog.text
+    assert "private provider message" not in caplog.text
+
+
+async def test_completed_structured_answer_can_span_text_parts(enabled_openai):
+    from app.assistant.provider import OpenAIProvider
+
+    payload = response_payload()
+    message = payload["output"][0]
+    part = message["content"][0]
+    raw = part["text"]
+    split = len(raw) // 2
+    message["content"] = [dict(part, text=raw[:split]), dict(part, text=raw[split:])]
+    plan, _ = await OpenAIProvider(
+        transport=mock_transport(lambda _: httpx.Response(200, json=payload))
+    ).plan_answer("Read saved evidence.", evidence())
+    assert plan.fact_ids == ["synthetic-evidence"]

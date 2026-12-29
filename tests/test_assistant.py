@@ -494,7 +494,7 @@ async def test_csrf_explicit_source_input_limits_and_disabled_provider_do_not_pu
     assert (await client.get(base(project) + "/")).json()["total"] == 0
 
 
-async def test_active_global_lease_rejects_parallel_projects_and_releases_after_failure(
+async def test_active_project_lease_allows_other_projects_and_releases_after_failure(
     client, monkeypatch
 ):
     await register(client)
@@ -510,15 +510,20 @@ async def test_active_global_lease_rejects_parallel_projects_and_releases_after_
 
     monkeypatch.setattr(service, "plan_answer", delayed)
     pending = asyncio.create_task(ask(client, first))
+    other = None
     try:
         await asyncio.wait_for(started.wait(), timeout=5)
+        # The same project is single-flight; another project is not blocked by it.
         assert (await ask(client, first)).status_code == 429
-        assert (await ask(client, second)).status_code == 429
+        started.clear()
+        other = asyncio.create_task(ask(client, second))
+        await asyncio.wait_for(started.wait(), timeout=5)
     finally:
         release.set()
-        results = await asyncio.gather(pending, return_exceptions=True)
-    assert not isinstance(results[0], BaseException), results[0]
-    assert results[0].status_code == 503 and await interaction_count() == 0
+        results = await asyncio.gather(pending, *([other] if other else []), return_exceptions=True)
+    assert all(not isinstance(result, BaseException) for result in results), results
+    assert [result.status_code for result in results] == [503, 503]
+    assert await interaction_count() == 0
 
     async def success(*_):
         return StructuredAnswerPlan(intent="overview", fact_ids=[], limitation="none"), trace()

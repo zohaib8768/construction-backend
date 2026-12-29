@@ -35,7 +35,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message
 logger = logging.getLogger("api")
 app = FastAPI(
     title="Construction AI Assistant",
-    version="0.10.0",
+    version="0.11.0",
     description="Local conceptual massing, IFC4 import and revision review, deterministic estimates, schedules and scenarios with a confirmation-bound project agent and grounded assistant. Human review required; no engineering certification.",
     responses={
         status: {"model": ErrorRead}

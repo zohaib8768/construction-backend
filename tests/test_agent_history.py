@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import func, select, update
 
 from app.agent.models import AgentEvent, Conversation
+from app.agent.service import MAX_EVENTS
 from app.audit.models import AuditEvent
 from app.core.db import session_factory
 from app.models.storage import asset_path
@@ -126,7 +127,7 @@ async def test_full_chat_can_be_renamed_and_deleted_without_deleting_project(cli
                     revision=0,
                     payload={"message": "Saved"},
                 )
-                for _ in range(300)
+                for _ in range(MAX_EVENTS)
             ]
         )
         await db.commit()
@@ -163,7 +164,7 @@ async def test_full_chat_can_cancel_pending_action_but_busy_lease_still_blocks(c
                     revision=0,
                     payload={"message": "Saved"},
                 )
-                for _ in range(300 - count)
+                for _ in range(MAX_EVENTS - count)
             ]
         )
         if busy:
@@ -189,7 +190,7 @@ async def test_full_chat_can_cancel_pending_action_but_busy_lease_still_blocks(c
                 .select_from(AgentEvent)
                 .where(AgentEvent.conversation_id == conversation["id"])
             )
-            == 300
+            == MAX_EVENTS
         )
         assert await db.scalar(
             select(func.count())

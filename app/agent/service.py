@@ -17,13 +17,20 @@ from sqlalchemy import func, select
 
 from app.accounts.models import Membership, Organization, Session, User
 from app.accounts.security import Principal
-from app.agent.catalog import acknowledgements, digest, get_tool
+from app.agent.catalog import acknowledgements, digest, get_tool, needs_approval
 from app.agent.models import AgentEvent, Attachment, Conversation
 from app.agent.schemas import AgentRead
 from app.audit.service import record
 from app.core.config import get_settings
 from app.models.storage import asset_path
 from app.projects.access import project_access
+
+MAX_EVENTS = 2000
+# Internal payload keys used to replay the model transcript; never sent to the UI.
+PRIVATE_KEYS = frozenset({"model_items", "model_output", "call_arguments"})
+SKIP_KEYS = frozenset(
+    {"geometry", "mesh", "vertices", "triangles", "password", "password_hash", "token", "csrf"}
+)
 
 
 def actor(auth):
@@ -130,9 +137,9 @@ async def available(db, row, enforce_limit=True, required_slots=1):
     count = await db.scalar(
         select(func.count()).select_from(AgentEvent).where(AgentEvent.conversation_id == row.id)
     )
-    if enforce_limit and count + required_slots > 300:
+    if enforce_limit and count + required_slots > MAX_EVENTS:
         raise HTTPException(
-            409, "Conversation reached its 300-event limit; start a new conversation"
+            409, f"Conversation reached its {MAX_EVENTS}-event limit; start a new conversation"
         )
 
 
@@ -173,7 +180,7 @@ async def read(db, identity, conversation_id):
                 "state": e.state,
                 "input_hash": e.input_hash,
                 "expires_at": e.expires_at.isoformat() if e.expires_at else None,
-                **e.payload,
+                **{k: v for k, v in e.payload.items() if k not in PRIVATE_KEYS},
             }
             for e in reversed(events)
         ],
@@ -376,6 +383,46 @@ def facts(value, limit=64):
     return result
 
 
+def compact(value, limit):
+    """Model-facing JSON: drop heavy/secret keys, bound lists, cap total size."""
+
+    def prune(item, depth=0):
+        if isinstance(item, dict):
+            return {k: prune(v, depth + 1) for k, v in item.items() if k not in SKIP_KEYS}
+        if isinstance(item, list):
+            kept = [prune(v, depth + 1) for v in item[:50]]
+            if len(item) > 50:
+                kept.append(f"... {len(item) - 50} more items omitted; page or filter for more")
+            return kept
+        if isinstance(item, str) and len(item) > 2000:
+            return item[:2000] + "...[truncated]"
+        return item
+
+    text = json.dumps(prune(value), ensure_ascii=False, separators=(",", ":"), default=str)
+    if len(text) > limit:
+        text = (
+            text[:limit]
+            + "...[output truncated: request a narrower page (limit/offset) or a specific record]"
+        )
+    return text
+
+
+def model_output(response, value):
+    limit = get_settings().agent_tool_output_chars
+    if response.is_success:
+        return compact({"ok": True, "http_status": response.status_code, "data": value}, limit)
+    error = value if isinstance(value, dict) else {"error": value}
+    return compact(
+        {
+            "ok": False,
+            "http_status": response.status_code,
+            "error": error.get("message") or error.get("detail") or error,
+            "details": error.get("details"),
+        },
+        limit,
+    )
+
+
 def saved_result(response, url):
     if response.status_code == 204:
         value = {"status": "completed", "http_status": 204}
@@ -397,6 +444,7 @@ def saved_result(response, url):
         "sha256": hashlib.sha256(raw).hexdigest(),
         "facts": exact_facts,
     }
+    result["model_output"] = model_output(response, value)
     if len(raw) <= 65536:
         result["data"] = value
     else:
@@ -415,6 +463,13 @@ async def dispatch(request, tool, arguments, files):
             "status": "link",
             "artifact_url": url,
             "message": "Open the authenticated application link to validate access and download; no file bytes were sent to the planner.",
+            "model_output": json.dumps(
+                {
+                    "ok": True,
+                    "link": url,
+                    "note": "An authenticated download link is shown to the user in the chat.",
+                }
+            ),
         }
     headers = {
         name: request.headers[name]
@@ -438,21 +493,64 @@ async def dispatch(request, tool, arguments, files):
     return saved_result(response, url)
 
 
-async def propose(db, request, auth, conversation_id, payload):
+async def read_for_turn(db, request, row, auth, scope, tool, arguments, request_id):
+    """Execute an already validated GET while the conversation's turn owns its lease."""
+    if tool.confirm:
+        raise HTTPException(422, "Only GET tools can run during a turn without confirmation")
+    if row.lease_token is None:
+        raise HTTPException(409, "The read requires an active turn")
     identity = actor(auth)
-    row, current, scope = await owner(db, identity, conversation_id, True)
-    request_hash = digest({"tool": payload.tool, "arguments": payload.arguments})
-    existing = await duplicate(db, row, payload.client_request_id, request_hash)
-    if existing:
-        await db.rollback()
-        return await read(db, identity, conversation_id)
-    await available(db, row)
-    tool = get_tool(request.app, payload.tool)
-    submitted = dict(payload.arguments)
+    conversation_id, project_id = row.id, row.project_id
+    revision, token = row.revision, row.lease_token
+    await db.commit()  # Keep the turn lease and release the DB lock during the read.
+    try:
+        result = await dispatch(request, tool, arguments, {})
+    except Exception:
+        result = {"status": "failed", "message": "This project record could not be read."}
+    result.pop("model_output", None)
+    row, current, fresh_scope = await owner(db, identity, conversation_id, True)
+    if row.revision != revision or row.lease_token != token or fresh_scope != scope:
+        raise HTTPException(409, "Project context or permissions changed during the read")
+
+    event_id = uuid4()
+    state = "completed" if result["status"] in ("completed", "link") else "failed"
+    input_hash = digest({"tool": tool.name, "arguments": arguments, "revision": revision})
+    db.add(
+        AgentEvent(
+            id=event_id,
+            conversation_id=conversation_id,
+            client_request_id=request_id,
+            kind="tool",
+            state=state,
+            revision=revision,
+            input_hash=input_hash,
+            auth_hash=scope,
+            payload={
+                "tool": tool.summary(),
+                "arguments": arguments,
+                "request_hash": digest({"tool": tool.name, "arguments": arguments}),
+                "result": result,
+            },
+        )
+    )
+    record(
+        db,
+        current,
+        "agent." + state,
+        event_id,
+        project_id,
+        {"input_hash": input_hash, "tool": tool.name},
+    )
+    return row, current
+
+
+async def prepare_arguments(db, row, tool, submitted):
+    """Expand an optional JSON body attachment, validate inputs and check attachment scope."""
+    submitted = dict(submitted)
     body_source = None
     if "body_attachment" in submitted:
         field = submitted.pop("body_attachment_field", None)
-        if tool.multipart or (field is None and "body" in submitted):
+        if tool.multipart or (field is None and "body" in submitted and submitted["body"]):
             raise HTTPException(
                 422,
                 "A JSON body attachment replaces body, or fills an explicit body_attachment_field; it is not a multipart input",
@@ -492,10 +590,15 @@ async def propose(db, request, auth, conversation_id, payload):
         }
     arguments = tool.validate(submitted, row.project_id)
     await resolve_files(db, row, arguments)
-    event = AgentEvent(
+    return arguments, body_source
+
+
+def proposal_event(row, scope, tool, arguments, body_source, request_id, request_hash, **extra):
+    return AgentEvent(
         id=uuid4(),
+        created_at=datetime.now(UTC),
         conversation_id=row.id,
-        client_request_id=payload.client_request_id,
+        client_request_id=request_id,
         kind="tool",
         state="pending",
         revision=row.revision,
@@ -508,7 +611,24 @@ async def propose(db, request, auth, conversation_id, payload):
             "tool": tool.summary(),
             "arguments": arguments,
             "acknowledgements": acknowledgements(tool, arguments),
+            **extra,
         },
+    )
+
+
+async def propose(db, request, auth, conversation_id, payload):
+    identity = actor(auth)
+    row, current, scope = await owner(db, identity, conversation_id, True)
+    request_hash = digest({"tool": payload.tool, "arguments": payload.arguments})
+    existing = await duplicate(db, row, payload.client_request_id, request_hash)
+    if existing:
+        await db.rollback()
+        return await read(db, identity, conversation_id)
+    await available(db, row)
+    tool = get_tool(request.app, payload.tool)
+    arguments, body_source = await prepare_arguments(db, row, tool, payload.arguments)
+    event = proposal_event(
+        row, scope, tool, arguments, body_source, payload.client_request_id, request_hash
     )
     db.add(event)
     record(
@@ -520,7 +640,7 @@ async def propose(db, request, auth, conversation_id, payload):
         {"input_hash": event.input_hash, "tool": tool.name},
     )
     await db.commit()
-    if not tool.confirm:
+    if not needs_approval(tool, arguments):
         return await execute(db, request, identity, conversation_id, event.id, None)
     return await read(db, identity, conversation_id)
 
@@ -551,7 +671,7 @@ async def execute(db, request, identity, conversation_id, event_id, confirmation
             409, "Proposal expired or its project/session/permissions changed; propose again"
         )
     tool = get_tool(request.app, event.payload["tool"]["name"])
-    if tool.confirm and (
+    if needs_approval(tool, event.payload["arguments"]) and (
         confirmation is None
         or not confirmation.confirm
         or confirmation.input_hash != event.input_hash
@@ -599,7 +719,12 @@ async def execute(db, request, identity, conversation_id, event_id, confirmation
     if row.lease_token != token:
         raise HTTPException(409, "Execution lease expired; inspect current saved data")
     event.state = state
-    event.payload = {**event.payload, "result": result}
+    output = result.pop("model_output", None)
+    event.payload = {
+        **event.payload,
+        "result": result,
+        **({"model_output": output} if output else {}),
+    }
     row.lease_token, row.busy_until = None, None
     record(
         db,

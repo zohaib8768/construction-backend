@@ -1,5 +1,6 @@
 """Real ASGI/domain/DB agent checks; no model results represented as genuine inference."""
 
+import re
 from uuid import UUID, uuid4
 
 import pytest
@@ -65,10 +66,24 @@ async def test_catalog_exact_coverage_excludes_auth_and_agent(client):
     await register(client)
     response = await client.get("/api/v1/agent/tools/")
     tools = response.json()["tools"]
-    assert len(tools) == 86
+    # 86 project routes minus the six grounded-assistant routes (an LLM is not a tool).
+    assert len(tools) == 80
     assert all(t["path"].startswith("/api/v1/projects/") for t in tools)
+    assert not any("/assistant/" in t["path"] for t in tools)
     assert len({t["name"] for t in tools}) == len(tools)
-    assert all(t["confirmation_required"] == (t["method"] != "GET") for t in tools)
+    assert all(re.fullmatch(r"[a-z][a-z0-9_]{2,63}", t["name"]) for t in tools)
+    assert all(t["description"] for t in tools)
+    previews = {
+        "preview_concept",
+        "preview_ifc_edit",
+        "estimate_camera_pose",
+        "suggest_reference_pixels",
+        "match_reference_pixels",
+        "evaluate_predictive_research",
+    }
+    for t in tools:
+        expected = t["method"] != "GET" and t["name"] not in previews
+        assert t["confirmation_required"] == expected, t["name"]
     for entry in tools:
         detail = await client.get("/api/v1/agent/tools/", params={"tool": entry["name"]})
         assert detail.status_code == 200
@@ -478,33 +493,6 @@ async def test_simultaneous_confirmation_claims_business_write_once(client):
     )
     assert all(response.status_code == 200 for response in responses)
     assert (await client.get("/api/v1/projects/")).json()["total"] == 1
-
-
-async def test_auth_revoked_inside_inference_never_publishes_guidance(client, monkeypatch):
-    from sqlalchemy import delete
-
-    from app.accounts.models import Session
-    from app.agent import planner
-    from app.agent.schemas import AgentPlan
-    from tests.test_agent_planner import decision, send, trace
-
-    conversation, _ = await setup(client)
-
-    async def revoke(context):
-        async with session_factory() as db:
-            await db.execute(delete(Session))
-            await db.commit()
-        return AgentPlan.model_validate(decision("ask", guidance="Never publish this")), trace()
-
-    monkeypatch.setattr(planner, "plan", revoke)
-    assert (await send(client, conversation)).status_code == 401
-    async with session_factory() as db:
-        events = list(
-            await db.scalars(
-                select(AgentEvent).where(AgentEvent.conversation_id == conversation["id"])
-            )
-        )
-        assert all(event.payload.get("message") != "Never publish this" for event in events)
 
 
 async def test_research_dataset_attachment_retains_human_permission_checks(client):

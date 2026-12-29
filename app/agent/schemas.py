@@ -38,14 +38,6 @@ class ConfirmInput(StrictInput):
     acknowledgements: list[str] = Field(default_factory=list, max_length=50)
 
 
-class AgentPlan(StrictInput):
-    decision: Literal["inspect", "tool", "project", "ask", "finish", "unsupported"]
-    tool: str | None
-    arguments_json: str | None = Field(max_length=16000)
-    guidance: str | None = Field(max_length=1200)
-    fact_indexes: list[Annotated[int, Field(ge=0, le=63)]] = Field(max_length=12)
-
-
 class AgentRead(BaseModel):
     id: UUID
     title: str

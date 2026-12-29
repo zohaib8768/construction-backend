@@ -25,50 +25,97 @@ from app.core.config import get_settings
 from app.projects.access import project_access
 from app.projects.models import Project, ProjectMembership
 
+# Sliding-expiry semaphore: members are lease tokens scored by expiry time, so a
+# crashed worker's slot frees itself instead of blocking every other user.
+_ACQUIRE = """
+local now = tonumber(ARGV[1])
+redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', now)
+if redis.call('ZCARD', KEYS[1]) >= tonumber(ARGV[2]) then return 0 end
+redis.call('ZADD', KEYS[1], now + tonumber(ARGV[3]), ARGV[4])
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]) + 60)
+return 1
+"""
+_RATE = (
+    "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],60) end; return n"
+)
+
 
 @asynccontextmanager
-async def inference_slot(project_id):
-    """One active inference globally, six attempts/project/minute; bounded leases."""
+async def admission(
+    rate_key: str | None,
+    rate_limit: int,
+    lease_seconds: int,
+    busy_message: str = "The AI service is at capacity; retry in a moment",
+):
+    """Optional per-key rate limit plus a deployment-wide bounded concurrency pool."""
+    settings = get_settings()
     token = str(uuid4())
-    key = f"assistant:active:{project_id}"
-    global_key = "assistant:active:global"
-    rate = f"assistant:rate:{project_id}"
-    async with Redis.from_url(get_settings().redis_url, socket_timeout=3) as redis:
+    pool = "ai:inflight"
+    async with Redis.from_url(settings.redis_url, socket_timeout=3) as redis:
         try:
-            count = await redis.eval(
-                "local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],60) end; return n",
-                1,
-                rate,
-            )
-            if count > 6:
-                raise HTTPException(429, "Assistant request limit reached; retry in one minute")
+            if rate_key is not None:
+                count = await redis.eval(_RATE, 1, f"ai:rate:{rate_key}")
+                if count > rate_limit:
+                    raise HTTPException(429, "AI request limit reached; retry in one minute")
             acquired = await redis.eval(
-                "if redis.call('EXISTS',KEYS[1])==1 or redis.call('EXISTS',KEYS[2])==1 then return 0 end; "
-                "redis.call('SET',KEYS[1],ARGV[1],'EX',150); redis.call('SET',KEYS[2],ARGV[1],'EX',150); return 1",
-                2,
-                key,
-                global_key,
+                _ACQUIRE,
+                1,
+                pool,
+                datetime.now(UTC).timestamp(),
+                settings.ai_max_concurrency,
+                lease_seconds,
                 token,
             )
             if not acquired:
-                raise HTTPException(
-                    429, "An assistant request is already running; retry after it finishes"
-                )
+                raise HTTPException(429, busy_message)
         except RedisError as exc:
-            raise HTTPException(503, "Assistant request limits are unavailable") from exc
+            raise HTTPException(503, "AI request limits are unavailable") from exc
         try:
             yield
         finally:
             try:
-                await redis.eval(
-                    "local n=0; for _,key in ipairs(KEYS) do if redis.call('GET',key)==ARGV[1] then n=n+redis.call('DEL',key) end end; return n",
-                    2,
-                    key,
-                    global_key,
-                    token,
-                )
+                await redis.zrem(pool, token)
             except RedisError:
-                pass  # The bounded lease expires; never delete another request's lease.
+                pass  # The bounded lease expires on its own.
+
+
+async def rate_limit(rate_key: str, limit: int):
+    """Count one request against a per-minute budget without holding a slot."""
+    async with Redis.from_url(get_settings().redis_url, socket_timeout=3) as redis:
+        try:
+            count = await redis.eval(_RATE, 1, f"ai:rate:{rate_key}")
+        except RedisError as exc:
+            raise HTTPException(503, "AI request limits are unavailable") from exc
+    if count > limit:
+        raise HTTPException(429, "AI request limit reached; retry in one minute")
+
+
+@asynccontextmanager
+async def inference_slot(project_id):
+    """Grounded-assistant admission: one active request and six per minute per project,
+    inside the deployment-wide concurrency pool (other projects are never blocked)."""
+    token = str(uuid4())
+    key = f"assistant:active:{project_id}"
+    async with admission(f"project:{project_id}", 6, 150):
+        async with Redis.from_url(get_settings().redis_url, socket_timeout=3) as redis:
+            try:
+                acquired = await redis.set(key, token, nx=True, ex=150)
+            except RedisError as exc:
+                raise HTTPException(503, "AI request limits are unavailable") from exc
+            if not acquired:
+                raise HTTPException(429, "An assistant request is already running for this project")
+            try:
+                yield
+            finally:
+                try:
+                    await redis.eval(
+                        "if redis.call('GET',KEYS[1])==ARGV[1] then return redis.call('DEL',KEYS[1]) end; return 0",
+                        1,
+                        key,
+                        token,
+                    )
+                except RedisError:
+                    pass  # The bounded lease expires; never delete another request's lease.
 
 
 def mandatory_fact(fact, source_kind):

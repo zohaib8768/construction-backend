@@ -1,7 +1,9 @@
+import json
 from typing import Annotated
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, File, HTTPException, Query, Request, UploadFile
+from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 
 from app.accounts.security import Auth
@@ -148,16 +150,31 @@ async def confirm(
     auth: Auth,
     db: DB,
 ):
-    return await service.execute(
-        db, request, service.actor(auth), conversation_id, event_id, payload
-    )
+    from app.agent.planner import resume
+
+    identity = service.actor(auth)
+    result = await service.execute(db, request, identity, conversation_id, event_id, payload)
+    if isinstance(result, dict) and result.get("deleted"):
+        return result
+    # An agent-proposed action continues the agent's run with the action's result.
+    return await resume(db, request, identity, conversation_id, event_id)
 
 
 @router.post(
     "/conversations/{conversation_id}/actions/{event_id}/cancel/", response_model=AgentRead
 )
-async def cancel(conversation_id: UUID, event_id: UUID, auth: Auth, db: DB):
+async def cancel(conversation_id: UUID, event_id: UUID, request: Request, auth: Auth, db: DB):
+    from app.agent.planner import resume
+
     identity = service.actor(auth)
+    if await cancel_action(db, identity, conversation_id, event_id):
+        # Let the agent acknowledge the decision and continue without the action.
+        return await resume(db, request, identity, conversation_id, event_id)
+    return await service.read(db, identity, conversation_id)
+
+
+async def cancel_action(db, identity, conversation_id, event_id):
+    """Cancel a pending proposal; returns whether it was still pending."""
     row, current, _ = await service.owner(db, identity, conversation_id, True)
     await service.available(db, row, enforce_limit=False)
     event = await db.scalar(
@@ -167,11 +184,12 @@ async def cancel(conversation_id: UUID, event_id: UUID, auth: Auth, db: DB):
     )
     if event is None:
         raise HTTPException(404, "Action not found")
-    if event.state == "pending":
+    cancelled = event.state == "pending"
+    if cancelled:
         event.state = "cancelled"
         record(db, current, "agent.cancelled", event.id, row.project_id)
     await db.commit()
-    return await service.read(db, identity, conversation_id)
+    return cancelled
 
 
 @router.post(
@@ -181,6 +199,79 @@ async def attachment(
     conversation_id: UUID, auth: Auth, db: DB, file: Annotated[UploadFile, File()]
 ):
     return await service.upload(db, auth, conversation_id, file)
+
+
+EVENT_STREAM = {
+    200: {
+        "description": "Server-sent events: status, text, step, tool, search, reset, "
+        "then done (the saved conversation, as AgentRead) or error.",
+        "content": {"text/event-stream": {"schema": {"type": "string"}}},
+    }
+}
+
+
+def event_stream(events):
+    return StreamingResponse(
+        events,
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
+
+
+async def _single(kind, value):
+    yield f"event: {kind}\ndata: {json.dumps(value)}\n\n".encode()
+
+
+@router.post(
+    "/conversations/{conversation_id}/actions/{event_id}/confirm/stream/",
+    response_class=StreamingResponse,
+    responses=EVENT_STREAM,
+)
+async def confirm_stream(
+    conversation_id: UUID,
+    event_id: UUID,
+    payload: ConfirmInput,
+    request: Request,
+    auth: Auth,
+    db: DB,
+):
+    """Run the approved action, then stream the agent's continuation."""
+    from app.agent.planner import resume_stream
+
+    identity = service.actor(auth)
+    result = await service.execute(db, request, identity, conversation_id, event_id, payload)
+    if isinstance(result, dict) and result.get("deleted"):
+        return event_stream(_single("done", {"deleted": True}))
+    return event_stream(resume_stream(request, identity, conversation_id, event_id))
+
+
+@router.post(
+    "/conversations/{conversation_id}/actions/{event_id}/cancel/stream/",
+    response_class=StreamingResponse,
+    responses=EVENT_STREAM,
+)
+async def cancel_stream(
+    conversation_id: UUID, event_id: UUID, request: Request, auth: Auth, db: DB
+):
+    """Decline a proposal, then stream the agent's acknowledgement."""
+    from app.agent.planner import resume_stream
+
+    identity = service.actor(auth)
+    await cancel_action(db, identity, conversation_id, event_id)
+    return event_stream(resume_stream(request, identity, conversation_id, event_id))
+
+
+@router.post(
+    "/conversations/{conversation_id}/messages/stream/",
+    response_class=StreamingResponse,
+    responses=EVENT_STREAM,
+)
+async def message_stream(
+    conversation_id: UUID, payload: MessageInput, request: Request, auth: Auth, db: DB
+):
+    from app.agent.planner import turn_stream
+
+    return event_stream(await turn_stream(db, request, auth, conversation_id, payload))
 
 
 @router.post("/conversations/{conversation_id}/messages/", response_model=AgentRead)

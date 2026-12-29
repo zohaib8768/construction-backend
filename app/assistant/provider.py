@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import logging
 import math
 import re
 import time
@@ -43,6 +44,7 @@ MAX_ANSWER_CONTEXT_BYTES = 6144
 OPTIONS = {"temperature": 0, "num_ctx": 4096, "num_predict": 1024, "num_thread": 2}
 T = TypeVar("T", bound=BaseModel)
 SourceIndex = Annotated[StrictInt, Field(ge=0, le=63)]
+logger = logging.getLogger(__name__)
 
 
 class IndexedAnswerPlan(BaseModel):
@@ -560,7 +562,7 @@ class OllamaProvider(IndexedPlanning):
 
 
 class OpenAIProvider(IndexedPlanning):
-    """Responses-only transport; no tools, history, retries or provider fallback."""
+    """Responses-only transport with one retry when connection setup fails."""
 
     typed_index_schema = True
 
@@ -568,13 +570,15 @@ class OpenAIProvider(IndexedPlanning):
         self.transport = transport
 
     def client(self):
+        limits = httpx.Limits(max_connections=1, max_keepalive_connections=1)
         return httpx.AsyncClient(
             base_url=OPENAI_ENDPOINT,
             trust_env=False,
             follow_redirects=False,
-            transport=self.transport,
+            transport=self.transport
+            if self.transport is not None
+            else httpx.AsyncHTTPTransport(retries=1, limits=limits, trust_env=False),
             timeout=httpx.Timeout(120, connect=5, pool=5),
-            limits=httpx.Limits(max_connections=1, max_keepalive_connections=1),
         )
 
     def enabled(self) -> tuple[str, str]:
@@ -658,14 +662,18 @@ class OpenAIProvider(IndexedPlanning):
             return response
         except ProviderError:
             raise
+        except (httpx.ConnectError, httpx.ConnectTimeout):
+            raise ProviderError(
+                "provider_connection", "Could not connect to OpenAI. Retry your message.", 503
+            ) from None
         except httpx.TimeoutException:
             raise ProviderError(
                 "provider_timeout", "OpenAI exceeded the request time limit.", 503
             ) from None
         except httpx.HTTPError:
             raise ProviderError(
-                "provider_unavailable",
-                "OpenAI is unavailable. Saved evidence remains available.",
+                "provider_transport",
+                "The connection to OpenAI ended before a response arrived. Retry your message.",
                 503,
             ) from None
         except (ValueError, UnicodeDecodeError, RecursionError):
@@ -684,6 +692,12 @@ class OpenAIProvider(IndexedPlanning):
 
     @staticmethod
     def output_text(response: dict, configured: str) -> str:
+        def invalid(reason: str) -> ProviderError:
+            logger.warning("openai_structured_output_rejected reason=%s", reason)
+            return ProviderError(
+                "provider_plan", "OpenAI couldn't complete a valid response. Please retry."
+            )
+
         output = response.get("output")
         response_id = response.get("id")
         if (
@@ -698,54 +712,54 @@ class OpenAIProvider(IndexedPlanning):
             or response.get("tools", []) != []
             or response.get("tool_choice") not in (None, "none")
             or not isinstance(output, list)
-            or not 1 <= len(output) <= 2
+            or not output
         ):
-            raise ProviderError(
-                "provider_plan", "OpenAI did not return a complete supported structured plan."
-            )
-        messages = []
+            raise invalid("response_envelope")
+
         for position, item in enumerate(output):
             if not isinstance(item, dict):
-                raise ProviderError("provider_plan", "OpenAI returned unsupported output.")
+                raise invalid("output_item")
             if item.get("type") == "reasoning":
                 if (
-                    position != 0
-                    or len(output) != 2
-                    or set(item)
-                    - {"type", "id", "summary", "content", "encrypted_content", "status"}
+                    set(item) - {"type", "id", "summary", "content", "encrypted_content", "status"}
                     or item.get("summary") != []
                     or item.get("content") not in (None, [])
                     or item.get("encrypted_content") is not None
                     or item.get("status") not in (None, "completed")
                 ):
-                    raise ProviderError(
-                        "provider_plan", "OpenAI returned unsupported reasoning output."
-                    )
+                    raise invalid("reasoning_metadata")
                 continue
-            if (
-                item.get("type") != "message"
-                or item.get("role") != "assistant"
-                or item.get("status") != "completed"
-                or set(item) - {"type", "id", "role", "status", "content", "phase"}
-                or item.get("phase") not in (None, "final_answer")
-                or not isinstance(item.get("content"), list)
-                or len(item["content"]) != 1
-            ):
-                raise ProviderError("provider_plan", "OpenAI returned unsupported message output.")
-            content = item["content"][0]
-            if (
-                not isinstance(content, dict)
-                or content.get("type") != "output_text"
-                or set(content) - {"type", "text", "annotations", "logprobs"}
-                or content.get("annotations", []) != []
-                or content.get("logprobs", []) != []
-                or not isinstance(content.get("text"), str)
-            ):
-                raise ProviderError("provider_plan", "OpenAI returned unsupported message content.")
-            messages.append(content["text"])
-        if len(messages) != 1:
-            raise ProviderError("provider_plan", "OpenAI returned an invalid message count.")
-        return messages[0]
+            if item.get("type") != "message":
+                raise invalid("output_item_type")
+            if item.get("role") != "assistant":
+                raise invalid("message_role")
+            if item.get("status") != "completed":
+                raise invalid("message_status")
+            if set(item) - {"type", "id", "role", "status", "content", "phase"}:
+                raise invalid("message_metadata")
+            phase = item.get("phase")
+            if phase not in (None, "commentary", "final_answer"):
+                raise invalid("message_phase")
+            content = item.get("content")
+            if not isinstance(content, list) or not content:
+                raise invalid("message_content_shape")
+            for part in content:
+                if (
+                    not isinstance(part, dict)
+                    or part.get("type") != "output_text"
+                    or set(part) - {"type", "text", "annotations", "logprobs"}
+                    or part.get("annotations", []) != []
+                    or part.get("logprobs", []) != []
+                    or not isinstance(part.get("text"), str)
+                ):
+                    raise invalid("message_content_part")
+            # Commentary is an intermediate update and never supplies the structured plan.
+            if phase == "commentary":
+                continue
+            if position != len(output) - 1:
+                raise invalid("output_after_final_message")
+            return "".join(part["text"] for part in content)
+        raise invalid("missing_final_message")
 
     @staticmethod
     def usage(response: dict) -> dict:
@@ -772,12 +786,13 @@ class OpenAIProvider(IndexedPlanning):
             or usage["total_tokens"] != usage["input_tokens"] + usage["output_tokens"]
         ):
             raise ProviderError("provider_usage", "OpenAI returned invalid usage metadata.")
+        cache_breakdown_key = "cache_write_tokens_details"
         for field, token_field, detail_key in (
             ("input_tokens_details", "input_tokens", "cached_tokens"),
             ("output_tokens_details", "output_tokens", "reasoning_tokens"),
         ):
             allowed = (
-                {detail_key, "cache_write_tokens"}
+                {detail_key, "cache_write_tokens", cache_breakdown_key}
                 if field == "input_tokens_details"
                 else {detail_key}
             )
@@ -787,7 +802,23 @@ class OpenAIProvider(IndexedPlanning):
                 or set(usage[field]) - allowed
                 or any(
                     not bounded_integer(value, usage[token_field])
-                    for value in usage[field].values()
+                    for key, value in usage[field].items()
+                    if key != cache_breakdown_key
+                )
+            ):
+                raise ProviderError("provider_usage", "OpenAI returned invalid usage metadata.")
+
+        input_details = usage.get("input_tokens_details", {})
+        cache_breakdown = input_details.get(cache_breakdown_key)
+        if cache_breakdown is not None:
+            cache_write_tokens = input_details.get("cache_write_tokens")
+            if (
+                not isinstance(cache_breakdown, dict)
+                or set(cache_breakdown) != {"ttl_12h_tokens", "ttl_30m_tokens"}
+                or cache_write_tokens is None
+                or any(
+                    not bounded_integer(value, cache_write_tokens)
+                    for value in cache_breakdown.values()
                 )
             ):
                 raise ProviderError("provider_usage", "OpenAI returned invalid usage metadata.")
@@ -841,9 +872,7 @@ class OpenAIProvider(IndexedPlanning):
             "text": {
                 "format": {
                     "type": "json_schema",
-                    "name": "indexed_brief"
-                    if schema is IndexedBriefPlan
-                    else ("agent_plan" if schema.__name__ == "AgentPlan" else "indexed_answer"),
+                    "name": "indexed_brief" if schema is IndexedBriefPlan else "indexed_answer",
                     "schema": format_schema,
                     "strict": True,
                 }
