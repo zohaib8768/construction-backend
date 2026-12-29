@@ -1,5 +1,7 @@
 # P10 — channel-independent project agent
 
+> **Superseded in part (2026-12-09):** the planner, Continue-workflow and global-lock behaviour below are replaced by native tool calling. See [doc 48](48_AGENT_V2.md). The safety gates in this document still apply.
+
 Implementation acceptance contract (2026-10-19). WhatsApp and other messaging transports are outside this slice.
 
 The agent must use the existing authenticated application operations, not a second calculation/geometry engine. Its bounded catalog covers project administration, concepts, notes, IFC import/jobs/editing, rates/estimates, activities/calendars/schedules/baselines/scenarios, comparisons/reports, observations/registration/candidate review and predictive research. Account login/registration/logout and interactive 3D/camera point selection remain dedicated UI operations; the agent accepts their explicit saved IDs/coordinates. No engineering certification or unsupported authoring becomes available.
@@ -24,6 +26,8 @@ Start the backend and frontend independently using each repository's README, the
 
 Describe the task and supply required dimensions, currency, saved IDs, dates or review decisions. The model discovers a tool group and its actual request schema, then selects one operation. If it skips schema discovery, the server saves the real schema and requests a fresh bounded decision without executing those inputs. Reads execute immediately. A write displays **Review proposed action**, exact validated inputs, a SHA-256 input hash, expiry and review checkboxes. Check every relevant acknowledgement and choose **Confirm action** or **Cancel action**. The model cannot confirm. After a completed action choose **Continue workflow** to plan the next step from saved results. No background model loop runs on page load or after confirmation.
 
+For a broad progress question, the planner can request independent schedule, concept, IFC and scenario reads together. It validates the entire batch before executing any request, retains its turn lease across the reads and rechecks authorization before saving each result. Earlier results can resolve references such as “it.” An answer about current status needs evidence from the current turn. If the turn runs short of planning steps, it uses the remaining response opportunity to summarize what it verified. When synthesis fails, the chat still shows the available evidence and identifies the answer as partial. Questions about genuinely missing inputs and the separate confirmation for writes still apply.
+
 Use **Explicit tool panel** to inspect a schema and supply JSON directly, including when AI is disabled/unavailable. Arguments have `path`, `query`, `body` and `files`; the server always binds `project_id`. Upload CSV/IFC/TXT/JSON/JPEG/PNG through **Local attachments**, then use `files: {"file": "attachment UUID"}` for multipart tools. Form `metadata` is a JSON string validated against the displayed embedded schema. For a large JSON body use `body_attachment: "UUID"`; for a research dataset use `body_attachment_field: "dataset"` plus the remaining explicit fields in `body`. The server parses the file locally, validates all inputs and shows the exact expanded proposal. Parsed attachment bodies are omitted from subsequent text-planning history regardless of size; only source metadata/hash remains.
 
 The console retains exact saved tool fields, source/response hashes and authenticated download links. Large results show bounded facts with an explicit omission notice. **Check import job** reads the real durable Celery job after an IFC upload/edit/retry; a queued job is never represented as a completed import. Refresh saved state after interrupted requests. Uncertain actions cannot be replayed: inspect current records/job status before preparing another action. Selecting a catalogue entry does not override any domain support limit.
@@ -40,7 +44,7 @@ Alembic `f45d20c81be2` follows `e34c19b70ad1`. It adds `agent_conversations`, `a
 
 The current project picker loads the first 100 authorized projects; the agent context API accepts any authorized project UUID.
 
-Limits: 100 conversations per user/organization; 300 retained events per conversation; latest 100 events in the selected context returned and latest 20 used for planning; 30 attachments/100 MiB total per conversation, with each file/combined tool files bounded by the configured upload limit. Proposals expire after 15 minutes; execution leases after 180 seconds. A turn allows at most six decisions and 120 seconds overall, using the existing global/project Redis inference admission. Reads/results expose at most 64 scalar facts and 12 model-selected evidence indexes; full retained JSON is bounded to 64 KiB. OpenAI planning context is bounded to 23,000 bytes and its full provider envelope to 32 KiB; existing answer/brief limits remain unchanged. Ollama retains its 8 KiB envelope and 4,600-byte planning context; oversized workflows direct the user to the explicit panel. No automatic retry, fallback, extra model service or always-on agent worker was added.
+Limits: 100 conversations per user/organization; 300 retained events per conversation; latest 100 events in the selected context returned and latest 20 used for planning; 30 attachments/100 MiB total per conversation, with each file/combined tool files bounded by the configured upload limit. Proposals expire after 15 minutes and execution leases expire after 180 seconds. Each turn has a 120-second deadline, at most six planning decisions plus one answer-only decision, and at most eight reads with up to five per batch. Redis manages global and per-project inference admission. The planner can cite up to 12 of 64 scalar facts across results. Full retained tool JSON is bounded to 64 KiB. OpenAI planning context is bounded to 23,000 bytes and its full provider envelope to 32 KiB. Ollama retains its 8 KiB envelope and 4,600-byte planning context.
 
 Client request IDs deduplicate the same message/tool request and reject changed inputs under a reused ID. Confirmation locks/claims the action durably before invoking a separately committing domain endpoint; duplicate or concurrent confirmation never repeats the operation. Stale session/role/project/context/input hashes reject execution. Post-inference and post-execution access checks prevent publication to a revoked session. Interruptions/possible post-commit failures become uncertain rather than pretending exactly-once execution across an HTTP/DB boundary. Attachment UUID ownership, project scope, regular-file checks and checksums are revalidated before dispatch.
 
@@ -124,3 +128,14 @@ and the panel returned to ready with an empty composer. No photo transfer or
 project mutation was performed. This is a small genuine-model smoke test, not
 full model-accuracy evaluation. The full backend aggregate/native/worker suites
 were not rerun for this orchestration-only change.
+
+## Project conversations
+
+The configured planner handles ordinary chat messages. It receives the schemas
+for the authorized project list and scoped project details, so it can choose
+these reads in a single decision. When a follow-up refers to the sole project
+in its last list, the planner can select that saved project and read its
+current details. The agent proposes changes through the existing confirmation
+flow. Completed replies include model-written prose and validated references
+to exact tool results. OpenAI retries connection setup once within the request
+deadline.

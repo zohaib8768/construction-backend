@@ -1,5 +1,5 @@
 # Construction AI Assistant — backend
-**Current agent slice:** P10 bounded implementation complete and verified locally; see [project agent](docs/42_AGENT_WORKFLOWS.md).
+**Current agent slice:** P11 native tool-calling agent (multi-step tool loop, approval pause/resume, live evals); see [agent v2](docs/48_AGENT_V2.md) and the safety gates in [project agent](docs/42_AGENT_WORKFLOWS.md).
 
 **Planning baseline:** 2026-10-14 · **Implementation:** P00–P08 complete locally. P09.1 SiteTwin photo observations, P09.2a supplied-camera registration and bounded P09.2b camera-pose preview are complete locally. Bounded P09.2c local image-corner suggestions and P09.2d reviewed-reference photo patch matching are complete locally. First-photo candidate appearance review, bounded P09.3 local predictive research and P09.4 native placement editing are implemented and verified locally; see the implementation closure for executed checks and limits. Independent real-site accuracy, representative historical validation and general IFC/engineering authoring remain outside these bounded implementations.
 
@@ -89,7 +89,7 @@ This backend entry point builds/starts backend services, runs isolated PostgreSQ
 - `app/scenarios`: immutable baselines and supported scenario overlays composing the existing pure calculation engines.
 - `app/reports`: append-only IFC comparison review and authenticated, escaped HTML/JSON attachments rendered from frozen scenario or revision evidence.
 - `app/sitetwin`: private JPEG/PNG evidence, isolated metadata-free previews, immutable manual observations, supplied-camera IFC vertex projection and append-only human reviews.
-- `app/agent`: private conversations, bounded schema/tool planning, current-project dispatch, local attachments and explicit human confirmations; no domain calculation authority.
+- `app/agent`: private conversations, a native function-calling loop over the catalogued API (`model.py`, `planner.py`), current-project dispatch, local attachments and explicit human confirmations; no domain calculation authority.
 - `app/audit`: transactional modification history; retained after project deletion.
 - `app/core`: configuration, async database sessions, errors, health and request limits.
 - `migrations`: explicit schema revisions; no `create_all` at application startup.
