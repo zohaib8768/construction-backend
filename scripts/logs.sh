@@ -5,7 +5,8 @@ usage() {
     printf '%s\n' \
         'Show recent log lines per container with timestamps and no color.' \
         'Use --follow before service names to stream new log lines.' \
-        'Use --tail N before service names for 1 to 1000 lines. Default: 100.' \
+        'Use --tail N before service names for 0 to 1000 lines. Default: 100.' \
+        'Use --follow --tail 0 to stream new lines without replaying earlier logs.' \
         'Use --since TIME for a timestamp or a recent duration such as 15m.' \
         'Use --until TIME to show logs before that time.' \
         'By default, include services from all Compose profiles.' \
@@ -38,7 +39,7 @@ while [ "$#" -gt 0 ]; do
             [ -z "$line_count" ] || usage_error
             line_count="${2-}"
             case "$line_count" in
-                ""|0*|*[!0123456789]*|?????*) usage_error ;;
+                ""|0?*|*[!0123456789]*|?????*) usage_error ;;
             esac
             [ "$line_count" -le 1000 ] || usage_error
             shift 2
